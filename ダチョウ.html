@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ダチョウ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One&family=Noto+Serif+JP:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* 左＝素材と組み方、中央＝紙、右＝選んだ字の訓点。紙がいつも全部見え、何にも隠れない。朱は「いま押すところ」にだけ使う */
+:root{
+  --desk:#E6E9EC; --panel:#F6F7F8; --card:#FFFFFF; --ink:#1B1E22; --mute:#5C6570; --line:#CBD1D8;
+  --shu:#B5341F; --shu-ink:#FFFFFF; --ai:#2A5A8C; --ok:#2B7A4B; --warn:#A86200;
+  --ui:"Hiragino Sans","Yu Gothic UI","Yu Gothic","BIZ UDPGothic","Noto Sans JP",system-ui,sans-serif;
+  --min:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --desk:#14171A; --panel:#1D2125; --card:#262B31; --ink:#E7E9EC; --mute:#9AA3AD; --line:#3A424B;
+  --shu:#E2664B; --shu-ink:#1A0E0B; --ai:#86B6E6; --ok:#6CC48E; --warn:#E3A44A; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --desk:#14171A; --panel:#1D2125; --card:#262B31; --ink:#E7E9EC; --mute:#9AA3AD; --line:#3A424B;
+  --shu:#E2664B; --shu-ink:#1A0E0B; --ai:#86B6E6; --ok:#6CC48E; --warn:#E3A44A; color-scheme:dark; }
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--ui);font-size:14px;line-height:1.6;-webkit-text-size-adjust:100%;display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- 上の帯 ---- */
+.bar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;flex:0 0 auto}
+.brand{font-family:var(--min);font-size:19px;letter-spacing:.18em;white-space:nowrap}
+.brand em{font-style:normal;color:var(--shu)}
+.ver{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:0 6px;white-space:nowrap}
+#title{flex:1 1 160px;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--line);padding:4px 2px}
+.steps{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.steps button{border:0;background:transparent;padding:7px 14px;cursor:pointer;white-space:nowrap;color:var(--mute)}
+.steps button+button{border-left:1px solid var(--line)}
+.steps button[aria-selected="true"]{background:var(--shu);color:var(--shu-ink);font-weight:600}
+.icon{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.icon:disabled{opacity:.4;cursor:default}
+.grp{display:flex;gap:4px}
+
+/* ---- 全体の割り付け ---- */
+.app{display:grid;grid-template-columns:310px minmax(0,1fr);flex:1 1 auto;min-height:0}
+.app[data-tab="ed"]{grid-template-columns:310px minmax(0,1fr) 300px}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px 14px 40px}
+.stage{display:flex;flex-direction:column;min-width:0;min-height:0}
+.pane{display:flex;flex-direction:column;gap:12px}
+h2{font-size:12px;letter-spacing:.12em;color:var(--mute);font-weight:600;margin:6px 0 -6px}
+.hint{font-size:12px;color:var(--mute);margin:0}
+.row{display:flex;align-items:center;gap:8px}
+.row>span:first-child{flex:0 0 6.2em;font-size:13px}
+.row input[type=range]{flex:1;min-width:0;accent-color:var(--shu)}
+.row output{flex:0 0 3.4em;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;font-size:12px}
+.row select{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:5px 6px}
+.fhead{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.mini{font-size:12px;border:1px solid var(--line);background:var(--card);border-radius:5px;padding:2px 8px;cursor:pointer}
+textarea{width:100%;min-height:104px;resize:vertical;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;line-height:1.8;font-family:var(--min);font-size:15px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:8px 12px;cursor:pointer;text-align:center}
+.btn.primary{background:var(--shu);border-color:var(--shu);color:var(--shu-ink);font-weight:600}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card);flex:1}
+.seg button{flex:1;border:0;background:transparent;padding:6px 4px;cursor:pointer;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.checks{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.checks label{display:flex;gap:8px;align-items:center;cursor:pointer}
+input[type=checkbox]{accent-color:var(--shu);width:15px;height:15px}
+details{border:1px solid var(--line);border-radius:6px;background:var(--card)}
+details>summary{cursor:pointer;padding:8px 10px;font-size:13px}
+details>div{display:flex;flex-direction:column;gap:10px;padding:4px 10px 12px}
+kbd{font-family:inherit;font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--card);white-space:nowrap}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px;color:var(--mute);margin:0}
+.keys dt{white-space:nowrap}.keys dd{margin:0}
+.ask{border:1px solid var(--warn);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--card);font-size:13px}
+
+/* ---- 照合の帯 ---- */
+.status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;letter-spacing:0;color:var(--ink);min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--ok)} .pill.bad{color:var(--shu)} .pill.warn{color:var(--warn)} .pill.idle{color:var(--mute);font-weight:400}
+.status code{font-family:var(--min);font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 6px}
+
+
+/* ---- 紙 ---- */
+.paper{flex:1;min-height:0;overflow:auto;padding:16px;display:flex}
+.sheet{margin:0 0 auto auto;background:#fff;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.18),0 10px 26px rgba(0,0,0,.14);flex:0 0 auto;position:relative}
+.sheet svg{display:block;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
+.sheet .hit{fill:transparent;cursor:pointer}
+.sheet .hit:hover{fill:rgba(42,90,140,.07)}
+.sheet .sel{fill:rgba(181,52,31,.14);stroke:#B5341F;stroke-width:1.6}
+.sheet .rng{fill:rgba(42,90,140,.15)}
+.sheet .flag{fill:#D98A00}
+.sheet .ovr{fill:#2A5A8C}
+.yomi{border-top:1px solid var(--line);background:var(--panel);padding:6px 14px 8px;flex:0 0 auto}
+.yomi .lbl{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-height:28px}
+.yomi .lbl .sp{flex:1}
+#yomi{font-family:var(--min);font-size:15px;line-height:1.85;height:58px;overflow:auto;margin-top:2px}
+.yomi.closed #yomi{display:none}
+#yomi span{cursor:pointer;border-radius:2px}
+#yomi span:hover{background:rgba(42,90,140,.12)}
+#yomi span.cur{background:rgba(181,52,31,.16)}
+#yomi mark{background:rgba(181,52,31,.25);color:inherit;border-bottom:2px solid var(--shu)}
+
+/* ---- 右：選んだ字の訓点 ---- */
+.insp{display:none;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px 14px 40px;font-size:13px}
+.app[data-tab="ed"] .insp{display:block}
+.insp .ph{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.insp .pc{font-family:var(--min);font-size:34px;line-height:1}
+.insp .pp{color:var(--mute);font-size:12px;flex:1}
+.insp .ph button{border:1px solid var(--line);background:var(--card);border-radius:5px;padding:3px 9px;cursor:pointer}
+.insp label.f{display:grid;grid-template-columns:6.2em 1fr;align-items:center;gap:6px;margin-bottom:6px}
+.insp label.f span{font-size:12px;color:var(--mute)}
+.insp input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-family:var(--min);font-size:15px}
+.insp select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:5px 6px}
+.insp .kg{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:6px 0}
+.insp .kg button,.insp .bg button{border:1px solid var(--line);background:var(--card);border-radius:5px;padding:6px 0;cursor:pointer;font-family:var(--min);font-size:15px;line-height:1.2}
+.insp .kg button[aria-pressed="true"],.insp .bg button[aria-pressed="true"]{background:var(--shu);border-color:var(--shu);color:var(--shu-ink)}
+.insp .kg small{display:block;font-family:var(--ui);font-size:9px;color:var(--mute);line-height:1}
+.insp .kg button[aria-pressed="true"] small{color:inherit}
+.insp .bg{display:grid;gap:3px;margin:6px 0}
+.insp .bg.c4{grid-template-columns:repeat(4,1fr)} .insp .bg.c3{grid-template-columns:repeat(3,1fr)}
+.insp .bg button{font-family:var(--ui);font-size:12.5px}
+.insp .cap{font-size:11px;color:var(--mute);letter-spacing:.08em;margin-top:12px}
+.insp details{margin-top:12px}
+.insp details>div{gap:6px}
+.insp .vr{display:grid;grid-template-columns:5.4em 1fr;align-items:center;gap:6px;margin-top:4px}
+.insp .vr span{font-size:12px;color:var(--mute)}
+.insp .checks{font-size:12.5px;flex-direction:row;flex-wrap:wrap;gap:6px 12px}
+.insp .ih{font-size:12px;letter-spacing:.12em;color:var(--mute);font-weight:600;margin:0 0 6px}
+.insp .rev{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 9px;margin-top:6px;cursor:pointer;font-size:12.5px;line-height:1.5}
+.insp .rev b{font-family:var(--min);font-size:16px;margin-right:6px}
+.insp .rev.bad{border-color:var(--shu)} .insp .rev.warn{border-color:var(--warn)}
+.insp .pick{border-color:var(--ai);color:var(--ai)}
+
+/* ---- 画像の受け渡し ---- */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px}
+.modal .box{background:var(--card);border-radius:10px;padding:16px;max-width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+.modal img{max-width:100%;max-height:62vh;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.toast{position:fixed;left:50%;top:62px;transform:translateX(-50%);box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:60;background:var(--ink);color:var(--panel);padding:8px 16px;border-radius:999px;font-size:13px;display:none;max-width:90%}
+
+@media (max-width:1240px){
+  .app{grid-template-columns:270px minmax(0,1fr)}
+  .app[data-tab="ed"]{grid-template-columns:270px minmax(0,1fr) 270px}
+}
+@media (max-width:980px){
+  body{display:block}
+  .app,.app[data-tab="ed"]{display:flex;flex-direction:column}
+  .stage{order:1;height:72vh}
+  .side{order:3;border-right:0;border-top:1px solid var(--line)}
+  .app[data-tab="ed"] .insp{order:2;display:none;border-left:0;border-top:1px solid var(--line)}
+  body.has-sel .app[data-tab="ed"] .insp{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:56vh;box-shadow:0 -8px 24px rgba(0,0,0,.25)}
+}
+@page{margin:14mm}
+@media print{
+  body{background:#fff;display:block}
+  .bar,.side,.insp,.yomi,.modal,.toast{display:none!important}
+  .app{display:block}.stage{display:block}.paper{overflow:visible;padding:0;display:block}
+  .sheet{box-shadow:none;margin:0 0 0 auto}
+  .sheet .ui{display:none}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">ダチョ<em>ウ</em></div><span class="ver">漢文組版ソフト</span>
+  <input id="title" type="text" placeholder="題名（保存するときのファイル名になります）" aria-label="題名">
+  <div class="grp">
+    <button class="icon" id="load" title="保存した作業（.json）を開く">開く</button>
+    <button class="icon" id="save" title="いまの作業を .json で保存する">保存</button>
+  </div>
+  <div class="grp">
+    <button class="icon" id="undo" title="元に戻す（Ctrl+Z）" disabled>↶ 戻す</button>
+    <button class="icon" id="redo" title="やり直す（Ctrl+Y）" disabled>↷</button>
+  </div>
+  <nav class="steps" role="tablist" aria-label="作業の段階">
+    <button role="tab" data-tab="in" id="tab-in">① 入力</button>
+    <button role="tab" data-tab="ed" id="tab-ed">② 確認・加工</button>
+    <button role="tab" data-tab="out" id="tab-out">③ 書き出し</button>
+  </nav>
+</header>
+
+<div class="app" id="app" data-tab="in">
+  <aside class="side">
+    <!-- ① 入力 -->
+    <section class="pane" data-pane="in">
+      <div class="fhead"><span>白文</span><button class="mini" data-load="src">Word・テキストから</button></div>
+      <textarea id="src" spellcheck="false" aria-label="白文"></textarea>
+      <div class="fhead"><span>書き下し文</span><button class="mini" data-load="yomisrc">Word・テキストから</button></div>
+      <textarea id="yomisrc" spellcheck="false" aria-label="書き下し文" placeholder="ルビは 漢字《かな》。熟語にまとめて振るときは ｜君子《くんし》。Word の書き下し文はルビごと読み込めます。"></textarea>
+      <div class="checks">
+        <label><input type="checkbox" id="useruby" checked>書き下し文の《　》の振り仮名を付ける</label>
+        <label><input type="checkbox" id="joshiruby">仮名で読む助字（之＝の、也＝なり など）にも振り仮名を付ける</label>
+      </div>
+      <button class="btn primary wide" id="build">訓点を自動で付ける</button>
+      <div class="ask" id="buildask" hidden>
+        <span id="buildask-t"></span>
+        <button class="btn primary" id="build-keep">直した字はそのまま残す</button>
+        <button class="btn" id="build-all">すべて付け直す</button>
+        <button class="btn" id="build-cancel">やめる</button>
+      </div>
+      <p class="hint">白文の改行は段落の切れ目になります。句読点は書き下し文から移します。傍線・空欄・注は、付け直しても残ります。</p>
+      <details>
+        <summary>振り仮名の書き方</summary>
+        <div class="hint">
+          <span><b>漢字《かな》</b> は直前の一字だけに付きます。</span>
+          <span>熟語にまとめて振るときは <b>｜君子《くんし》</b>。音読みは「くん・し」と一字ずつに分け、熟字訓など分けられないもの（｜所以《ゆゑん》）は熟語全体の中央に振ります。</span>
+          <span>分け方を自分で決めるなら <b>｜君子《くん・し》</b>。</span>
+        </div>
+      </details>
+      <button class="btn" id="newdoc">すべて消して新しく作る</button>
+    </section>
+
+    <!-- ② 確認・加工 -->
+    <section class="pane" data-pane="ed" hidden>
+      <h2>組み見本</h2>
+      <div class="seg" id="style"></div>
+      <div class="row"><span>一行の字数</span><input type="range" id="per" min="6" max="40" step="1"><output id="per-o"></output></div>
+      <div class="row"><span>表示の大きさ</span><div class="seg" id="fit"></div></div>
+      <div class="row" id="fs-row"><span></span><input type="range" id="fs" min="12" max="48" step="1" aria-label="表示の大きさ（手動）"><output id="fs-o"></output></div>
+
+      <h2>訓点の表示（全体）</h2>
+      <div class="row"><span>返り点</span><div class="seg" data-layer="kaeri"></div></div>
+      <div class="row"><span>送り仮名</span><div class="seg" data-layer="okuri"></div></div>
+      <div class="row"><span>振り仮名</span><div class="seg" data-layer="ruby"></div></div>
+      <div class="row"><span>句読点</span><div class="seg" data-layer="punct"></div></div>
+      <p class="hint">一部だけ隠すときは、紙の上でその範囲をなぞって選び、右の欄で切り替えます。</p>
+
+      <h2>傍線・空欄の記号</h2>
+      <div class="row"><span>傍線</span><select id="mkSeries"></select></div>
+      <div class="row"><span>空欄</span><select id="bkSeries"></select></div>
+      <div class="checks"><label><input type="checkbox" id="maskAnn">空欄にした字の返り点・送り仮名を残す</label></div>
+
+      <details id="fine">
+        <summary>細かい調整</summary>
+        <div>
+          <div class="row"><span>字送り</span><input type="range" id="pitch" min="1.2" max="2.2" step="0.005"><output id="pitch-o"></output></div>
+          <div class="row"><span>行送り</span><input type="range" id="colPitch" min="1.8" max="4" step="0.05"><output id="colPitch-o"></output></div>
+          <div class="row"><span>仮名の大きさ</span><input type="range" id="kana" min="0.26" max="0.56" step="0.01"><output id="kana-o"></output></div>
+          <div class="row"><span>返り点の大きさ</span><input type="range" id="kaeri" min="0.28" max="0.50" step="0.01"><output id="kaeri-o"></output></div>
+          <div class="row"><span>句読点</span><div class="seg" id="punct"></div></div>
+          <div class="row"><span>長い訓点</span><div class="seg" id="overflow"></div></div>
+          <div class="row"><span>書体</span><select id="font"></select></div>
+          <div class="checks">
+            <label><input type="checkbox" id="indent">段落の頭を一字下げる</label>
+            <label><input type="checkbox" id="lineNo">五行ごとに行番号を付ける</label>
+            <label><input type="checkbox" id="shu">返り点と送り仮名を朱色にする</label>
+          </div>
+          <button class="btn" id="resetStyle">見本の値に戻す</button>
+        </div>
+      </details>
+    </section>
+
+    <!-- ③ 書き出し -->
+    <section class="pane" data-pane="out" hidden>
+      <h2>書き出す範囲</h2>
+      <p class="hint" id="rangeinfo"></p>
+      <button class="btn" id="rangeall">全体にする</button>
+      <h2>Word に入れたときの字の大きさ</h2>
+      <div class="row"><select id="pt" aria-label="Word に入れたときの字の大きさ"></select></div>
+      <h2>画像の細かさ</h2>
+      <div class="seg" id="dpi"></div>
+      <p class="hint">保存した PNG・SVG を Word の「挿入 → 画像」で入れると、漢字が上の大きさになります。コピーして貼った場合は大きく入るので、貼ったあとで縮めてください。</p>
+      <button class="btn primary wide" id="copyimg">画像をコピー</button>
+      <div class="row"><button class="btn" id="savepng" style="flex:1">PNG で保存</button><button class="btn" id="savesvg" style="flex:1">SVG で保存</button></div>
+      <button class="btn wide" id="print">印刷する</button>
+      <p class="hint" id="outnote">この画面の紙は仕上がりの見え方です。画面だけの印（色の点や灰色の字）は出していません。</p>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="paper" id="paper"><div class="sheet" id="sheet"></div></div>
+    <div class="yomi" id="yomibox">
+      <div class="lbl"><div class="status" id="status" aria-live="polite"></div><span class="sp"></span>
+        <button class="mini" id="nextrev" hidden>次の確認箇所へ <kbd>N</kbd></button><button class="mini" id="yomitoggle">たたむ</button></div>
+      <div id="yomi" title="いまの訓点で読み下した文です。文字をクリックすると、その字へ移ります"></div>
+    </div>
+  </main>
+
+  <aside class="insp" id="pop" aria-label="選んだ字の訓点"></aside>
+</div>
+
+<div class="modal" id="modal"><div class="box">
+  <strong id="modal-t"></strong>
+  <img id="modal-img" alt="書き出した画像">
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="modal-x">閉じる</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="file" accept="application/json,.json" hidden>
+<input type="file" id="srcfile" accept=".docx,.txt,.md" hidden>
+
+<script>
+"use strict";
+/* ===================================================================
+   訓点の割り出し（rev.33 のエンジンを継承）
+   白文＋書き下し文 → 返り点・送り仮名・振り仮名・置き字・句読点
+   =================================================================== */
+const MARKS = {
+  re:   {glyph:"レ", re:true},
+  ichi: {glyph:"一", fam:"num", lv:1},
+  ni:   {glyph:"二", fam:"num", lv:2},
+  san:  {glyph:"三", fam:"num", lv:3},
+  yon:  {glyph:"四", fam:"num", lv:4},
+  jo:   {glyph:"上", fam:"jo",  lv:1},
+  chu:  {glyph:"中", fam:"jo",  lv:2},
+  ge:   {glyph:"下", fam:"jo",  lv:3},
+  kou:  {glyph:"甲", fam:"kou", lv:1},
+  otsu: {glyph:"乙", fam:"kou", lv:2},
+  hei:  {glyph:"丙", fam:"kou", lv:3},
+  ten:  {glyph:"天", fam:"ten", lv:1},
+  chi:  {glyph:"地", fam:"ten", lv:2},
+  jin:  {glyph:"人", fam:"ten", lv:3},
+  ichire:{glyph:"一", re:true, fam:"num", lv:1},
+  jore:  {glyph:"上", re:true, fam:"jo",  lv:1},
+  koure: {glyph:"甲", re:true, fam:"kou", lv:1},
+  tenre: {glyph:"天", re:true, fam:"ten", lv:1}
+};
+const RE_COMBO = {ichi:"ichire", jo:"jore", kou:"koure", ten:"tenre"};
+const RE_SPLIT = {ichire:"ichi", jore:"jo", koure:"kou", tenre:"ten"};
+
+const OPENERS = "「『（〔【〈";
+const CLOSERS = "」』）〕】〉";
+const STOPS   = "、。，．";
+const MIDDOT  = "・";
+const PUNCT   = STOPS + MIDDOT + OPENERS + CLOSERS;
+const isPunct = ch => PUNCT.includes(ch);
+
+const KANA_RE = /[ぁ-ゟ゠-ヿー]/;
+const toKata = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+const toHira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+
+const blank = ch => ({ch, ruby:"", okuri:"", left:"", kaeri:"", oki:false, kana:"",
+                      saidoku:false, join:false, mask:false, mark:"", markId:0, label:"", note:"", rspan:0, lkana:"", man:false, pman:false,
+                      vis:{ruby:"", okuri:"", kaeri:"", left:""}});
+
+/* 書き下し文で仮名に溶ける助字。値は「読み」の候補（歴史的仮名遣い） */
+// 「語幹|活用語尾」と書いたものは、語幹を振り仮名に、語尾を送り仮名に回す（例：如(ごと)キ・可(べ)シ）
+const READ = {
+  "不":["ざ|ら","ざ|る","ざ|れ","ざ","ず"], "弗":["ず","ざ|る"],
+  "無":["な|から","な|かる","な|く","な|き","な|し"], "莫":["な|かれ","な|く","な|し"],
+  "毋":["な|かれ","な|し"], "勿":["な|かれ"],
+  "也":["なり","たり"], "矣":[], "焉":[],
+  "乎":["かな","や","か"], "哉":["かな","や"], "邪":["や","か"], "耶":["や","か"],
+  "歟":["かな","や","か"], "与":["とも|に","よ|り","と","や","か"],
+  "如":["ごと|くん","ごと|し","ごと|く","ごと|き","ごと","し|か","し|く"],
+  "若":["ごと|し","ごと|く","ごと|き","ごと","も|し"],
+  "靡":["な|し","な|く","な|き"], "罔":["な|し","な|く","な|き"],
+  "教":["し|む","し|め"], "遣":["し|む","し|め"],
+  "者":["もの","は"], "之":["これ","この","の"], "所":["ところ"],
+  "為":["ため|に","た|り","な|り","ゆゑ"],
+  "可":["べ|から","べ|かる","べ|き","べ|く","べ|し","べ"],
+  "使":["せしむ","し|むる","し|む","し|め"], "令":["し|むる","し|む","し|め"],
+  "見":["ら|れ","ら|る","れ","る"], "被":["ら|れ","ら|る","れ","る"],
+  "以":["も|つて","も|つ","も|ち"], "自":["みづか","よ|り"], "従":["したが","よ|り"],
+  "則":["すなは|ち"], "即":["すなは|ち"], "輒":["すなは|ち"],
+  "耳":["のみ"], "已":["のみ"], "爾":["のみ"],
+  "而":[], "於":[], "于":[], "乎_oki":[], "兮":[],
+  "未":["ざ|ら","ざ|り","ざ|る","ざ|れ","ず"], "将":["んとす","むとす"], "当":["べ|し","べ"], "応":["べ|し","べ"],
+  "宜":["べ|し","べ"], "須":["べ|し","べ"], "盍":["ざ|る"], "猶":["ごと|し","ごと"]
+};
+const SAIDOKU = new Set(["未","将","且","当","応","宜","須","猶","由","盍"]);
+const FINAL_OKI = "矣焉也兮耳乎哉";
+const OKI = new Set(["而","於","于","乎","焉","矣","兮","也","耳"]);
+
+const KFAMS = [
+  {src:"ichi", tg:["ni","san","yon"]},
+  {src:"jo",   tg:["chu","ge"]},
+  {src:"kou",  tg:["otsu","hei"]},
+  {src:"ten",  tg:["chi","jin"]}
+];
+
+/* ---------- 熟語にまとめて振った振り仮名を、一字ずつに分ける ----------
+   漢字音は「一拍」か「一拍＋ん・い・う・く・き・つ・ち・ふ（っ）」の形をしている。
+   字数ぶんの音にちょうど切れるときだけ分け、切れないもの（熟字訓など）は熟語全体に振る。 */
+const RUBY_GROUP_ONLY = new Set(["所以","所謂","如何","何如","奈何","若何","以為","何為","何以","是以","於是","云爾",
+  "而已","今日","昨日","明日","就中","所有","何者","幾何","為人","大人","小人数","一人","二人"]);
+function splitRuby(base, gr){
+  const n=[...base].length, hira=toHira(gr).replace(/[\s\u3000]+/g," ").trim();
+  if(n<2) return {parts:[hira]};
+  const sep=hira.split(/[・．.／\/ ]+/).filter(Boolean);      // 自分で区切ってあればそれに従う
+  if(sep.length===n) return {parts:sep};
+  if(sep.length>1 || RUBY_GROUP_ONLY.has(base)) return null;
+  const u=[];
+  for(const ch of hira){ if("ゃゅょぁぃぅぇぉゎ".includes(ch) && u.length) u[u.length-1]+=ch; else u.push(ch); }
+  if(u.length<n) return null;
+  const SECOND="んいうくきつちっふゐ", ISTEM="きしちにひみりぎじぢびぴ", sols=[];
+  (function rec(i,parts){
+    if(sols.length>4) return;
+    if(parts.length===n){ if(i===u.length) sols.push(parts.slice()); return; }
+    if(i>=u.length || u[i]==="ん" || u[i]==="っ") return;
+    // 歴史的仮名遣いの拗音：くわ・ぐわ（観 くわん）、大きく書く や・ゆ・よ（将 しやう、玉 ぎよく）
+    const two=((u[i]==="く"||u[i]==="ぐ") && u[i+1]==="わ") || (ISTEM.includes(u[i]) && "やゆよ".includes(u[i+1]||"×"));
+    const onsets=two ? [2,1] : [1];
+    for(const o of onsets){
+      const j=i+o;
+      if(j<u.length && SECOND.includes(u[j])){ parts.push(u.slice(i,j+1).join("")); rec(j+1,parts); parts.pop(); }
+      parts.push(u.slice(i,j).join("")); rec(j,parts); parts.pop();
+    }
+  })(0,[]);
+  if(!sols.length) return null;
+  return {parts:sols[0], amb:sols.length>1};
+}
+
+/* ---------- 書き下し文の分解 ---------- */
+function tokenize(src){
+  const toks=[]; let i=0;
+  while(i<src.length){
+    const c=src[i];
+    if(c==="　"||c===" "||c==="\n"||c==="\r"||c==="\t"){ i++; continue; }
+    if(isPunct(c)){ toks.push({t:"p",ch:c}); i++; continue; }
+    if(KANA_RE.test(c)){
+      let j=i; while(j<src.length && KANA_RE.test(src[j])) j++;
+      toks.push({t:"kana", s:toHira(src.slice(i,j))}); i=j; continue;
+    }
+    if(c==="｜"||c==="|"){
+      let j=i+1, base="";
+      while(j<src.length && src[j]!=="《" && !KANA_RE.test(src[j]) && !isPunct(src[j])){ base+=src[j]; j++; }
+      let gr="";
+      if(src[j]==="《"){ const k=src.indexOf("》",j); if(k>0){ gr=src.slice(j+1,k); j=k+1; } }
+      const bs=[...base], sp=gr ? splitRuby(base,gr) : null;
+      if(sp) bs.forEach((b,n)=> toks.push({t:"k", ch:b, ruby:sp.parts[n]||"", amb:(n===0&&sp.amb)?base+"："+sp.parts.join("｜"):""}));
+      else   bs.forEach((b,n)=> toks.push({t:"k", ch:b, ruby:n===0?gr:"", rspan:(n===0&&gr&&bs.length>1)?bs.length:0}));
+      i=j; continue;
+    }
+    let ruby="", j=i+1;
+    if(src[j]==="《"||src[j]==="("||src[j]==="（"){
+      const close = src[j]==="《" ? "》" : (src[j]==="(" ? ")" : "）");
+      const k=src.indexOf(close,j);
+      if(k>0){ ruby=src.slice(j+1,k); j=k+1; }
+    }
+    toks.push({t:"k", ch:c, ruby}); i=j;
+  }
+  return toks;
+}
+
+/* ---------- 本体 ---------- */
+function autoTypeset(honbunText, kudashiText, opt={}){
+  const takeRuby = opt.ruby !== false;
+
+  const lines = honbunText.split(/\r?\n/);
+  const H=[], breaks=new Set();
+  lines.forEach((ln,li)=>{
+    for(const c of ln){
+      if(c==="　"||c===" "||c==="\t") continue;
+      if(isPunct(c)) continue;                 // 白文の句読点は書き下しから復元
+      H.push(c);
+    }
+    if(li<lines.length-1) breaks.add(H.length);
+  });
+
+  const toks=tokenize(kudashiText);
+  const used=new Array(H.length).fill(false);
+  const ann=H.map(()=>({ruby:"",okuri:"",left:"",kaeri:"",oki:false,kana:"",saidoku:false,join:false,rspan:0,lkana:""}));
+  const warn=[];                               // {m:文言, p:白文上の位置（なければ -1）}
+  const W=(m,p=-1)=>warn.push({m,p});
+
+  /* --- 書き下し文を頭から一度たどり、漢字は白文の位置へ、仮名は送り仮名か助字の読みへ --- */
+  const order=[];        // 読みの順（白文上の位置）
+  const puncts=[];       // {after, ch}
+  let last=null, maxPos=-1, afterPunct=false;
+  let barrier=-1;        // 句点を過ぎたら、それより前の字へは返らない
+
+  const skippable=(from,to)=>{ for(let q=from;q<to;q++){ if(used[q]) continue; if(!OKI.has(H[q]) && !READ[H[q]]) return false; } return true; };
+  const peel = run=>{
+    const segs=[]; let rest=run;
+    for(let guard=0; guard<8; guard++){
+      let best=null;
+      const anchor = (last!=null ? last : maxPos);
+      const lo=Math.max(0, barrier+1, Math.min(anchor,maxPos)-48), hi=Math.min(H.length, maxPos+10);
+      for(let p=lo;p<hi;p++){
+        const ch=H[p];
+        const isSai = used[p] && SAIDOKU.has(ch) && !ann[p].saidoku;
+        if(used[p] && !isSai) continue;
+        const rs=READ[ch]; if(!rs||!rs.length) continue;
+        if(p>maxPos+1 && !skippable(maxPos+1,p)) continue;   // ふつうの漢字を飛び越えた先の助字は拾わない
+        for(const r0 of rs){
+          const r=r0.replace("|",""), i=rest.lastIndexOf(r);
+          if(i<0) continue;
+          if(!best || i>best.i
+             || (i===best.i && r.length>best.r.length)
+             || (i===best.i && r.length===best.r.length
+                 && Math.abs(p-anchor) < Math.abs(best.p-anchor))) best={p,r,i,isSai,stem:r0.split("|")[0]};
+        }
+      }
+      if(!best) break;
+      segs.unshift({pos:best.p, reading:best.stem,
+                    okuri:best.r.slice(best.stem.length)+rest.slice(best.i+best.r.length), sai:best.isSai});
+      rest=rest.slice(0,best.i);
+      used[best.p]=true;
+    }
+    return {segs, prefix:rest};
+  };
+
+  for(const tk of toks){
+    if(tk.t==="p"){
+      puncts.push({after:maxPos, ch:tk.ch}); afterPunct=true;
+      if("。．".includes(tk.ch)) barrier=maxPos;
+      continue;
+    }
+    if(tk.t==="k"){
+      const all=[];
+      for(let q=0;q<H.length;q++) if(!used[q] && H[q]===tk.ch) all.push(q);
+      if(!all.length){ W(`書き下しの「${tk.ch}」に対応する字が白文にありません`, Math.max(0,maxPos)); continue; }
+      // 漢文は「まだ読んでいない最も早い字」へ返る。ただし前の文や、遠すぎる取り残しは拾わない
+      const near = all.filter(q => q>barrier && q >= maxPos - 60);
+      const p = near.length ? Math.min(...near)
+                            : all.slice().sort((a,b)=>Math.abs(a-maxPos)-Math.abs(b-maxPos))[0];
+      used[p]=true;
+      if(takeRuby && tk.ruby) ann[p].ruby=toHira(tk.ruby);
+      if(takeRuby && tk.rspan) ann[p].rspan=tk.rspan;
+      if(takeRuby && tk.amb) W(`振り仮名を「${tk.amb}」と分けました。分け方が二通りあるので確かめてください`, p);
+      order.push(p); last=p; maxPos=Math.max(maxPos,p); afterPunct=false;
+      continue;
+    }
+    if(tk.t!=="kana") continue;
+    const {segs, prefix} = afterPunct ? {segs:[], prefix:tk.s} : peel(tk.s);
+    afterPunct=false;
+    if(prefix){
+      if(last!=null) ann[last].okuri += toKata(prefix);
+      else W(`冒頭の仮名「${prefix}」に対応する字がありません`, 0);
+    }
+    for(const s of segs){
+      if(s.sai){
+        ann[s.pos].saidoku=true;
+        // 再読の二度目：左に出すのは送り仮名だけ（当…ベシ → シ）。読みそのもの（べ・ず）は書き下し用に覚えておく
+        if(opt.joshiRuby){ ann[s.pos].left = s.reading + toKata(s.okuri); ann[s.pos].lkana=""; }
+        else{ ann[s.pos].lkana = s.reading; ann[s.pos].left = toKata(s.okuri); }
+        const k=order.indexOf(s.pos); if(k>=0) order.splice(k,1);
+      }else{
+        ann[s.pos].kana = s.reading;
+        // 書き下し文で仮名になっている助字（之＝の、也＝なり…）には、求められたときだけ振り仮名を付ける
+        if(opt.joshiRuby && takeRuby && !(s.reading==="ず" && "不弗".includes(H[s.pos]))) ann[s.pos].ruby = s.reading;
+        ann[s.pos].okuri = toKata(s.okuri);
+      }
+      order.push(s.pos); last=s.pos; maxPos=Math.max(maxPos,s.pos);
+    }
+  }
+
+  /* --- 置き字 --- */
+  for(let p=0;p<H.length;p++){
+    if(used[p]) continue;
+    ann[p].oki=true;
+    if(!OKI.has(H[p])) W(`「${H[p]}」（${p+1}字目）が書き下し文に見あたりません。置き字として扱いました`, p);
+  }
+
+  /* --- 返り点の逆算 --- */
+  const marks = deriveKaeriten(order, ann, W);
+
+  /* --- セル列の組み立て --- */
+  const cells=[], hmap=[];
+  const pAt=new Map();
+  let prevP="";
+  for(const q of puncts){
+    if(prevP && "」』）".includes(prevP) && "、。".includes(q.ch)){ prevP=q.ch; continue; }
+    // 文末の置き字（矣・焉など）は読まれないが、句読点はその後ろに打つ
+    let at=q.after;
+    if(!OPENERS.includes(q.ch)) while(at+1<H.length && !used[at+1] && FINAL_OKI.includes(H[at+1]) && !breaks.has(at+1)) at++;
+    if(!pAt.has(at)) pAt.set(at,[]);
+    pAt.get(at).push(q.ch); prevP=q.ch;
+  }
+  for(const ch of (pAt.get(-1)||[])) cells.push(blank(ch));   // 冒頭の括弧など
+  for(let p=0;p<H.length;p++){
+    if(breaks.has(p)) cells.push(blank("\n"));
+    hmap[p]=cells.length;
+    cells.push(Object.assign(blank(H[p]), ann[p]));
+    for(const ch of (pAt.get(p)||[])) cells.push(blank(ch));
+  }
+  // 開き括弧は直後の字の側へ寄せる（段落の切れ目をまたがせる）
+  for(let i=0;i<cells.length-1;i++){
+    if(OPENERS.includes(cells[i].ch) && cells[i+1].ch==="\n"){
+      const t=cells[i]; cells[i]=cells[i+1]; cells[i+1]=t;
+    }
+  }
+  const warnOut=warn.map(w=>({m:w.m, i: w.p>=0 && hmap[w.p]!=null ? hmap[w.p] : -1}));
+  return {cells, warn:warnOut, order, marks};
+}
+
+/* ---------- 読みの順序 → 返り点 ---------- */
+function deriveKaeriten(order, ann, W){
+  const runs=[];
+  for(const p of order){
+    const t=runs[runs.length-1];
+    if(t && p===t.end+1) t.end=p; else runs.push({start:p,end:p});
+  }
+  const reMarks=[], chains=[];
+  let i=0;
+  while(i<runs.length-1){
+    if(runs[i+1].end < runs[i].start){
+      let src=runs[i], j=i, ts=[];
+      while(j<runs.length-1 && runs[j+1].end < runs[j].start){ ts.push(runs[j+1]); j++; }
+      while(ts.length){
+        const T=ts[0];
+        if(T.end+1===src.start && src.start===src.end && T.start===T.end){
+          reMarks.push(T.start); src=T; ts.shift();
+        } else break;
+      }
+      if(ts.length) chains.push({src, targets:ts, span:[ts[ts.length-1].start, src.end]});
+      i=j;
+    } else i++;
+  }
+  chains.sort((a,b)=>(a.span[1]-a.span[0])-(b.span[1]-b.span[0]));
+  chains.forEach((c,k)=>{
+    let lv=1;
+    for(let m=0;m<k;m++){
+      const o=chains[m];
+      if(o.span[0]>=c.span[0] && o.span[1]<=c.span[1]) lv=Math.max(lv,o.level+1);
+    }
+    c.level=lv;
+  });
+
+  const set=(pos,code)=>{
+    const cur=ann[pos].kaeri;
+    if(cur) W(`${pos+1}字目に返り点が重なりました（${MARKS[cur].glyph}／${MARKS[code].glyph}）`, pos);
+    ann[pos].kaeri=code;
+  };
+  for(const p of reMarks) set(p,"re");
+  for(const c of chains){
+    const fam=KFAMS[Math.min(c.level,KFAMS.length)-1];
+    if(c.level>KFAMS.length) W("返り点の入れ子が四段を超えました", c.src.end);
+    const sp=c.src.end;
+    if(ann[sp].kaeri==="re") ann[sp].kaeri=RE_COMBO[fam.src];
+    else set(sp, fam.src);
+    let lv=0, prevT=null;
+    // 上・下の二点だけで足りるときは「中」を使わない（有下言二此山一者上）
+    let tg=fam.tg;
+    if(fam.src==="jo"){
+      let n=0, pt=null;
+      c.targets.forEach(T=>{ if(!(pt && pt.start===pt.end && T.start===T.end && T.end+1===pt.start && !ann[T.start].kaeri)) n++; pt=T; });
+      if(n===1) tg=["ge"];
+    }
+    c.targets.forEach(T=>{
+      // 二点などの字のすぐ上の一字へ返るときは、番号を進めずレ点（不レ言二此山一）
+      if(prevT && prevT.start===prevT.end && T.start===T.end && T.end+1===prevT.start && !ann[T.start].kaeri){
+        ann[T.start].kaeri="re";
+      }else{
+        if(lv>=tg.length && !(tg.length===1 && fam.src==="jo")) W("返り点の連続が段数を超えました", T.start);
+        set(T.start, tg[Math.min(lv,tg.length-1)]); lv++;
+        for(let q=T.start;q<T.end;q++) ann[q].join=true;
+      }
+      prevT=T;
+    });
+  }
+  return {reMarks, chains};
+}
+
+/* ============ 書き下し文（訓点 → 読み） ============ */
+function toUnits(cells){
+  const u=[]; let cur=null;
+  for(const c of cells){
+    if(c.ch==="\n"||c.ch==="\r") continue;
+    if(cur){ cur.cells.push(c); if(!c.join) cur=null; continue; }
+    const it={cells:[c]}; u.push(it); if(c.join && !isPunct(c.ch)) cur=it;
+  }
+  return u.map(it=>({cells:it.cells, ch:it.cells[0].ch, kaeri:it.cells[0].kaeri,
+                     oki:it.cells[0].oki, saidoku:it.cells[0].saidoku}));
+}
+function walkReading(units, emit){
+  const pending={};            // 二・三…（中・下…）の字：一つ下の番号が読まれるのを待つ
+  let carry=null;              // レ点の字：すぐ下の字が読まれるのを待つ
+  const full=u=>{
+    emit(u,u.saidoku);
+    if(u.after){ const a=u.after; u.after=null; full(a); }
+    const m=MARKS[u.kaeri];
+    if(m&&m.fam){
+      // 次に読むのは、待っている中でいちばん若い番号（上の次が下、のように「中」が無い場合もある）
+      const pf=pending[m.fam]||{};
+      const k=Object.keys(pf).map(Number).filter(v=>v>m.lv).sort((a,b)=>a-b)[0];
+      if(k!=null){ const nxt=pf[k]; delete pf[k]; full(nxt); }
+    }
+  };
+  for(const u of units){
+    if(isPunct(u.ch)){ emit(u,false,true); continue; }
+    if(u.oki) continue;
+    u.after=carry; carry=null;
+    if(u.saidoku) emit(u,"first");
+    const m=MARKS[u.kaeri];
+    if(m&&m.re){ carry=u; continue; }
+    if(m&&m.fam&&m.lv>1){ (pending[m.fam]=pending[m.fam]||{})[m.lv]=u; continue; }
+    full(u);
+  }
+  // 受け手のない返り点が残っていても、字は落とさない
+  if(carry) full(carry);
+  for(const f of Object.keys(pending)) for(const lv of Object.keys(pending[f]).sort()){ const u=pending[f][lv]; delete pending[f][lv]; full(u); }
+}
+function cellText(c,mode){
+  if(isPunct(c.ch)) return c.ch;
+  if(mode==="first") return c.ch + toHira(c.okuri||"");
+  if(mode===true) return toHira((c.lkana||"")+(c.left||""));
+  return (c.kana||c.ch) + toHira(c.okuri||"");
+}
+// 読み下した文と、その一字一字がどの字（セル）から出たかの対応
+function kakikudashiMap(cells){
+  let text=""; const src=[];
+  walkReading(toUnits(cells), (u,mode)=>{
+    u.cells.forEach((c,i)=>{
+      const t=cellText(c, i===0?mode:false);
+      text+=t; for(let k=0;k<[...t].length;k++) src.push(c);
+    });
+  });
+  return {text, src};
+}
+function kakikudashi(cells){ return kakikudashiMap(cells).text; }
+/* 本文テキストの差し替え（付けた訓点を保つ） */
+function retextCells(oldC, next){
+  const old = oldC.map(c=>c.ch), nw = [...next];
+  const n=old.length, m=nw.length;
+  const dp = Array.from({length:n+1},()=>new Int32Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
+    dp[i][j] = old[i]===nw[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j],dp[i][j+1]);
+  const out = nw.map(blank);
+  let i=0,j=0;
+  while(i<n && j<m){
+    if(old[i]===nw[j]){ out[j]=oldC[i]; i++; j++; }
+    else if(dp[i+1][j]>=dp[i][j+1]) i++; else j++;
+  }
+  return out;
+}
+
+/* 素材の前処理 */
+function trimSource(text, which){
+  let t=text;
+  const a=t.indexOf("【訓読】"), b=t.indexOf("【現代語訳】");
+  if(which==="yomisrc" && a>=0) t=t.slice(a+4, b>a?b:undefined);
+  t=t.replace(/[［\[][^］\]]{1,8}[］\]]/g,"");
+  return t.split(/\n/).map(l=>l.replace(/[　 ]/g,""))
+    .filter(l=>l && !/^[〈《【（(].*[〉》】）)]$/.test(l))
+    .join("\n");
+}
+const normYomi = t => t.replace(/《.*?》/g,"").replace(/[｜|]/g,"").replace(/[\s　]/g,"")
+                       .replace(/[、。，．・「」『』（）〔〕【】〈〉]/g,"");
+
+/* ===================================================================
+   組版：すべて「字の大きさ（1em）に対する比率」で位置を決める
+   数値は教科書（第一学習社）と東大入試問題の実測にもとづく
+   =================================================================== */
+const STYLES = {
+  // 字送り1.555・行送り2.30・仮名1/3。句読点と返り点は字間に置き、字数は格子どおり
+  kyokasho:{label:"教科書風", pitch:1.555, colPitch:2.30, kana:0.333, kaeri:0.39,
+            punct:"gap",  overflow:"twocol", squeeze:0.80, per:17},
+  // 字送り1.57・行送り3.0・仮名1/2。句読点は半角ぶん取り、長い訓点は字間を空けて逃がす
+  nyushi:  {label:"入試風",   pitch:1.57,  colPitch:3.00, kana:0.50,  kaeri:0.40,
+            punct:"half", overflow:"space",  squeeze:0.92, per:21}
+};
+const STYLE_KEYS = ["pitch","colPitch","kana","kaeri","punct","overflow","squeeze"];
+
+const FONTS = {
+  mincho:  {label:"明朝体",   css:'"Yu Mincho","YuMincho","Hiragino Mincho ProN","Hiragino Mincho Pro","BIZ UDPMincho","Noto Serif CJK JP","Noto Serif JP","MS PMincho",serif'},
+  kyokasho:{label:"教科書体", css:'"UD Digi Kyokasho N-R","UD デジタル 教科書体 N-R","YuKyokasho","游教科書体","Klee One","Hiragino Mincho ProN","Yu Mincho",serif'},
+  msmincho:{label:"ＭＳ 明朝", css:'"MS Mincho","ＭＳ 明朝","Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif'},
+  gothic:  {label:"ゴシック体", css:'"Yu Gothic","YuGothic","Hiragino Sans","BIZ UDPGothic","Noto Sans CJK JP","Noto Sans JP",sans-serif'}
+};
+
+const SERIES = {
+  "a":[..."abcdefghijklmnopqrstuvwxyz"],
+  "A":[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
+  "ア":[..."アイウエオカキクケコサシスセソタチツテト"],
+  "①":[..."①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"],
+  "1":Array.from({length:30},(_,i)=>String(i+1)),
+  "Ⅰ":[..."ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ"],
+  "":[]
+};
+
+const LAYER_OF = {ruby:"ruby", okuri:"okuri", kaeri:"kaeri", left:"okuri"};
+const annMode = (c,key,O) => (c.vis && c.vis[key]) || O.layers[LAYER_OF[key]];
+const hasOverride = c => !!(c.vis && (c.vis.ruby||c.vis.okuri||c.vis.kaeri||c.vis.left));
+const SMALL_KANA = "ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ";
+
+/* 傍線・空欄の記号を本文の順に振り直す */
+function relabel(cells, O){
+  const ms=SERIES[O.mkSeries]||[], ks=SERIES[O.bkSeries]||[];
+  let m=0, k=0, pm="", pid=0, pk=false;
+  for(const c of cells){
+    if(c.ch==="\n"){ pm=""; pid=0; pk=false; continue; }
+    c.mlabel=""; c.klabel="";
+    if(isPunct(c.ch)){ continue; }
+    if(c.mark && (c.mark!==pm || (c.markId||0)!==pid)) c.mlabel=ms[m++]||"";
+    if(c.mask && !pk) c.klabel=ks[k++]||"";
+    pm=c.mark||""; pid=c.markId||0; pk=!!c.mask;
+  }
+}
+
+/* ---------- 右側の仮名（振り仮名＋送り仮名）の置き場所 ---------- */
+/* R の持ち方
+   split=false：振り仮名→送り仮名を一列に続けて置く
+   split=true ：振り仮名は外の列、送り仮名は字に接する列
+   osp=[a,b]  ：送り仮名を二行に割る（a字が先＝外側の行、b字が続き＝字に接する行）。nn は一行ぶんの字数 */
+function finishRun(R){
+  const okCols = R.n ? (R.osp?2:1) : 0;
+  R.rcol = R.split ? okCols : 0;                          // 振り仮名を置く列
+  R.cols = (!R.m && !R.n) ? 0 : (R.split ? okCols+(R.m?1:0) : Math.max(okCols,1));
+  if(R.n){ R.top=(!R.split&&R.m)?R.ry:R.oy; R.bot=R.oy+R.nn*R.po; }
+  else   { R.top=R.ry; R.bot=R.ry+R.m*R.pr; }
+  // 二行に割った送り仮名は、先の行（右）を一字ぶん上げて段をつける
+  R.o1 = R.osp ? Math.max(R.T0!=null?R.T0:-0.10, R.oy-R.po) : R.oy;
+  let ot=9, ob=-9;                                        // 外側の列（先の行の送り仮名・外に出した振り仮名）の上下
+  if(R.osp){ ot=Math.min(ot,R.o1); ob=Math.max(ob,R.o1+R.osp[0]*R.po); }
+  if(R.split&&R.m&&R.n){ ot=Math.min(ot,R.ry); ob=Math.max(ob,R.ry+R.m*R.pr); }
+  R.otop=ot; R.obot=ob;
+  return R;
+}
+function okuriStart(n,K,P){
+  const pref = n===1 ? 0.72 : (n===2 ? 0.62 : 0.50);     // 送り仮名は字の右下から
+  return Math.max(Math.min(pref, P-0.05-n*K), 0.12);
+}
+// two：仮名がこの字数以上になったら二行に分ける（0 なら分けない）
+function placeRun(m,n,K,P,T0,two){
+  const R={m,n,nn:n,K,pr:K,po:K,split:false,osp:null,ry:0,oy:0,T0};
+  if(!m&&!n) return finishRun(R);
+  if(two && n>=two){ const a=Math.floor(n/2); R.osp=[a,n-a]; R.nn=n-a; }   // 送り仮名だけで多いとき：二行に割る
+  if(two && m && n && m+n>=two) R.split=true;                               // 振り仮名と合わせて多いとき：振り仮名を外の列へ
+  if(n) R.oy=okuriStart(R.nn,K,P);
+  if(m) R.ry=0.52-m*K/2;                                  // 振り仮名は字の中央に
+  if(R.split){ if(R.ry<T0) R.ry=T0; }
+  else if(m&&n){
+    let d=R.ry+m*K-R.oy;
+    if(d>0){                                              // ぶつかるときは送り仮名を少し下げ、残りは振り仮名を上げる
+      const room=Math.max(0, Math.min(0.72, P-0.05-n*K)-R.oy);
+      const dn=Math.min(d,room); R.oy+=dn; d-=dn; R.ry-=d;
+    }
+    if(R.ry<T0){ R.ry=T0; R.oy=Math.max(R.oy, R.ry+m*K); }
+  }else if(m && R.ry<T0) R.ry=T0;
+  return finishRun(R);
+}
+// 下の字の訓点にかかるときの逃がし方。戻り値は「字間をどれだけ空ける必要があるか」
+function fitRun(R, limit, T0, O, P){
+  if(!R.cols) return 0;
+  const EPS=1e-6;
+  let e=R.bot-limit; if(e<=EPS) return 0;
+  const one=!R.split;
+  if(R.n){                                                // 1) 送り仮名を上へ寄せる
+    const floor = (R.m&&one) ? R.ry+R.m*R.pr : 0.12;
+    const mv=Math.min(e, Math.max(0,R.oy-floor)); R.oy-=mv; e-=mv;
+  }
+  if(e>EPS){                                              // 2) 全体を上へ
+    const topNow=(R.m&&one)?R.ry:R.oy;
+    const mv=Math.min(e, Math.max(0,topNow-T0));
+    if(R.m&&one) R.ry-=mv;
+    if(R.n) R.oy-=mv;
+    e-=mv;
+  }
+  finishRun(R);
+  if(e>EPS){                                              // 3) 仮名の送りを詰める
+    const cnt=(one?R.m:0)+R.nn;
+    const g=Math.max((limit-R.top)/(cnt*R.K), O.squeeze);
+    if(g<1){
+      if(one){ R.pr=R.po=R.K*g; if(R.m&&R.n) R.oy=R.ry+R.m*R.pr; }
+      else R.po=R.K*g;
+      finishRun(R); e=R.bot-limit;
+    }
+  }
+  if(e>EPS && O.overflow==="twocol" && R.m && R.n && one){ // 4) 振り仮名を外の列へ
+    R.split=true; R.pr=R.po=R.K;
+    R.ry=Math.max(T0, 0.52-R.m*R.K/2);
+    R.oy=okuriStart(R.nn,R.K,P);
+    finishRun(R);
+    return fitRun(R,limit,T0,O,P);
+  }
+  return Math.max(0,e);                                   // 5) 残りは字間を空ける
+}
+
+/* ---------- 文書全体の配置 ---------- */
+function layoutDoc(cells, O, opt={}){
+  const E=O.fs, P=O.pitch, K=O.kana, KS=O.kaeri, half=O.punct==="half";
+  const a=opt.range?opt.range[0]:0, b=opt.range?opt.range[1]:cells.length-1;
+  const showP=O.layers.punct!=="off";
+
+  /* 1. 段落と「字＋それに付く約物」 */
+  const paras=[]; let cur=[], pend=[];
+  let firstIsParaHead=true;
+  for(let i=a-1;i>=0;i--){ const ch=cells[i].ch; if(ch==="\n") break; if(!isPunct(ch)){ firstIsParaHead=false; break; } }
+  for(let i=a;i<=b;i++){
+    const c=cells[i]; if(!c||c.ch==="\r") continue;
+    if(c.ch==="\n"){ if(pend.length&&cur.length){ cur[cur.length-1].post.push(...pend); } pend=[]; paras.push(cur); cur=[]; continue; }
+    if(isPunct(c.ch)){
+      if(!showP) continue;
+      if(OPENERS.includes(c.ch) || !cur.length) pend.push({i,ch:c.ch});
+      else cur[cur.length-1].post.push({i,ch:c.ch});
+      continue;
+    }
+    cur.push({i,c,pre:pend,post:[]}); pend=[];
+  }
+  if(pend.length&&cur.length) cur[cur.length-1].post.push(...pend);
+  paras.push(cur);
+  const paraList=paras.map((items,k)=>({items, head:k===0?firstIsParaHead:true})).filter(p=>p.items.length);
+
+  /* 2. 各字の訓点 */
+  const TWO = O.overflow==="twocol" ? 5 : 0;       // 教科書風：仮名が五字以上なら二行に
+  const kanaOf=(str,mode)=> (!str||mode==="off") ? [] : (mode==="blank" ? ["□"] : [...str]);
+  for(const p of paraList) for(const it of p.items){
+    const c=it.c, hide=c.mask && !O.maskAnn;
+    it.rb=kanaOf(c.ruby,  c.mask?"off":annMode(c,"ruby",O));
+    it.G=null;
+    if(c.rspan>1 && it.rb.length){ it.G={kana:it.rb, n:c.rspan, y:0, col:0}; it.rb=[]; }   // 熟語全体に振る振り仮名
+    it.ok=kanaOf(c.okuri, hide?"off":annMode(c,"okuri",O));
+    it.lf=kanaOf(c.left,  hide?"off":annMode(c,"left",O));
+    const km=hide?"off":annMode(c,"kaeri",O);
+    it.kmode=km;
+    it.kaeri = (c.kaeri && MARKS[c.kaeri] && km!=="off") ? (km==="blank"?"blank":c.kaeri) : "";
+    it.R=placeRun(it.rb.length,it.ok.length,K,P,-0.10,TWO);
+    const ln=it.lf.length;
+    it.L={m:0,n:ln,nn:ln,K,pr:K,po:K,split:false,osp:null,ry:0,oy:ln?Math.max(Math.min(0.42,P-0.05-ln*K),-0.10):0,top:0,bot:0};
+    finishRun(it.L);
+    // 約物が取る送り
+    let ex=0; it.post.forEach((q,k)=>{ if(half || k>0) ex+=0.5; });
+    it.adv0=P+ex; it.adv=it.adv0;
+  }
+  const preExtra=(it,prev)=>{                    // 開き括弧が取る送り
+    if(!it.pre.length) return 0;
+    const free=(!half && prev && !prev.post.length) ? 1 : 0;   // 字間に収まるぶん
+    return 0.5*Math.max(0,it.pre.length-free);
+  };
+
+  /* 3. 下の字とぶつからないように逃がす */
+  const fitItem=(it,nx,T0)=>{
+    it.adv=it.adv0;
+    if(!nx) return;
+    const gap=it.adv0+preExtra(nx,it)-0.07;
+    const nk=nx.rb.length||nx.ok.length;
+    const nt=nk ? Math.min(nx.R.top,0.30) : 0.30;
+    // 振り仮名と送り仮名を一列に並べると下の字の訓点に迫るときは、はじめから二列に分ける
+    if(O.overflow==="twocol" && !it.R.split && it.R.m && it.R.n){
+      const s0=placeRun(it.R.m,it.R.n,K,P,0);
+      if(s0.bot > gap+(nk?Math.min(nx.R.top,0.10):0.30)+1e-6){
+        const R=it.R; R.split=true; R.ry=Math.max(T0,0.52-R.m*K/2); R.oy=okuriStart(R.nn,K,P); finishRun(R);
+      }
+    }
+    const nl=nx.lf.length ? Math.min(nx.L.top,0.30) : 0.30;
+    it.adv+=Math.max(fitRun(it.R, gap+nt, T0, O, P), fitRun(it.L, gap+nl, -0.10, O, P));
+  };
+  for(const p of paraList) p.items.forEach((it,k)=>fitItem(it,p.items[k+1],-0.10));
+
+  /* 4. 行に流す */
+  const Lmax=O.per*P;
+  const columns=[];
+  for(const p of paraList){
+    let col=null, cursor=0, prev=null;
+    const open=(indent)=>{ col={items:[], last:false}; columns.push(col); cursor=indent; prev=null; };
+    open(p.head && O.indent ? P : 0);
+    p.items.forEach((it,k)=>{
+      let pe=preExtra(it,prev);
+      if(col.items.length && cursor+pe+1 > Lmax+1e-6){ open(0); pe=preExtra(it,null); }
+      if(!col.items.length && it.R.cols && Math.min(it.R.top, it.R.otop)<0){   // 行頭では上へはみ出させない
+        it.R=placeRun(it.rb.length,it.ok.length,K,P,0,TWO);
+        fitItem(it,p.items[k+1],0);
+      }
+      it.y=cursor+pe; col.items.push(it); cursor=it.y+it.adv; prev=it;
+    });
+    col.last=true;
+  }
+  // 行末をそろえる（段落の最終行を除く）
+  for(const col of columns){
+    const n=col.items.length; if(col.last || n<2) continue;
+    const slack=(Lmax-(P-1)) - (col.items[n-1].y+1);
+    if(slack<=1e-6 || slack/(n-1)>0.45) continue;
+    col.items.forEach((it,k)=>{ it.y+=slack*k/(n-1); });
+  }
+
+  /* 5. 傍線のまとまり・左右の張り出し */
+  const flat=columns.flatMap((col,ci)=>col.items.map(it=>(it.col=ci,it)));
+  for(const it of flat) it.kext = it.R.cols ? 0.06+it.R.cols*K : 0;
+  // 熟語全体の振り仮名：またぐ字の中央にそろえる。送り仮名などにかかるときは外の列へ
+  const parOf=new Map(); paraList.forEach((p,pi)=>p.items.forEach(it=>parOf.set(it,pi)));
+  flat.forEach((it,k)=>{
+    if(!it.G) return;
+    const mem=[it];
+    for(let j=1;j<it.G.n;j++){ const x=flat[k+j]; if(!x || x.col!==it.col || parOf.get(x)!==parOf.get(it) || x.i!==mem[mem.length-1].i+1) break; mem.push(x); }
+    const last=mem[mem.length-1], len=it.G.kana.length*K;
+    const gy=(it.y+last.y+1)/2-len/2;
+    const near=[flat[k-1],...mem,flat[k+mem.length]].filter(x=>x && x.col===it.col);
+    const hit=(b0,b1)=>gy<b1+0.04 && b0<gy+len+0.04;
+    let ci=0;
+    for(const x of near){
+      if(x.R.cols && hit(x.y+x.R.top,x.y+x.R.bot)) ci=Math.max(ci,1);
+    }
+    if(ci) for(const x of near){ if(x.R.cols>=2 && hit(x.y+x.R.otop,x.y+x.R.obot)) ci=Math.max(ci,x.R.cols); }
+    it.G.y=gy; it.G.col=ci;
+    mem.forEach(x=>{ x.kext=Math.max(x.kext, 0.06+(ci+1)*K); });
+  });
+  const groups=[]; let g=null;
+  flat.forEach((it,k)=>{
+    const c=it.c, pv=flat[k-1];
+    if(!c.mark){ g=null; return; }
+    const cont = g && pv && pv.c.mark===c.mark && (pv.c.markId||0)===(c.markId||0) && it.i>pv.i && !c.mlabel;
+    if(!cont){ g={type:c.mark, items:[], ext:0, label:""}; groups.push(g); }
+    g.items.push(it); g.ext=Math.max(g.ext,it.kext); it.grp=g;
+  });
+  // すぐ上（下）の字の訓点が、z0〜z1 の高さに何列ぶん張り出しているか
+  const reach=(x,z0,z1)=>{
+    if(!x || !x.R.cols) return 0;
+    let n=0;
+    if(x.y+x.R.top<z1 && x.y+x.R.bot>z0) n=1;
+    if(x.R.cols>=2 && x.y+x.R.otop<z1 && x.y+x.R.obot>z0) n=x.R.cols;
+    return n;
+  };
+  const flatIdx=new Map(flat.map((x,k)=>[x,k]));
+  for(const gr of groups){
+    const c0=gr.items[0].c;
+    gr.label = c0.label || (O.numbering ? (c0.mlabel||"") : "");
+    const n=[...gr.label].length;
+    gr.half = n<=1 ? 0.21 : 0.13*n+0.08;
+    // 線の端（と記号）の高さまで、上下の字の訓点が下りて（上がって）きているときは、
+    // 線ごとその外側へ出す。記号だけを右へ逃がすと、線と記号が離れてしまうため。
+    let hang=0;
+    gr.items.forEach((it,j)=>{
+      const k=flatIdx.get(it), pv=flat[k-1], nx=flat[k+1];
+      const head = j===0 || gr.items[j-1].col!==it.col, tail = j===gr.items.length-1 || gr.items[j+1].col!==it.col;
+      if(head && pv && pv.col===it.col) hang=Math.max(hang, reach(pv, it.y-(j===0 && gr.label ? 0.60 : 0.12), it.y+0.05));
+      if(tail && nx && nx.col===it.col) hang=Math.max(hang, reach(nx, it.y+0.90, it.y+1.12));
+    });
+    if(hang) gr.ext=Math.max(gr.ext, 0.06+hang*K);
+    gr.lx = 0.5+gr.ext+0.13+0.10;
+    if(gr.label && hang) gr.lx=Math.max(gr.lx, 0.5+0.06+K*hang+0.06+gr.half);   // 記号が上の字の訓点に触れない位置
+  }
+  let rMax=0.10, lMax=0.10, anyLabel=false;
+  for(const it of flat){
+    let r=it.kext;
+    if(it.grp){ r=it.grp.ext+0.13+0.12; if(it.grp.label){ anyLabel=true; r=Math.max(r, it.grp.lx+it.grp.half+0.03); } }
+    if(it.c.note && !it.c.mask) r=Math.max(r, 0.06+2*K+0.05+0.36*[...it.c.note].length);
+    if(it.c.mask) r=Math.max(r,0.14);
+    let l=it.lf.length ? 0.05+K : 0;
+    if(it.kaeri) l=Math.max(l, it.kaeri==="ichire"?0.14:0.08);
+    if(it.c.mask) l=Math.max(l,0.14);
+    rMax=Math.max(rMax,r); lMax=Math.max(lMax,l);
+  }
+  const colPitch=Math.max(O.colPitch, 1+rMax+lMax+0.22);
+  const head=anyLabel?0.70:0.22, tail=0.62+(O.lineNo?0.85:0);
+  const pad=opt.pad!=null?opt.pad:Math.round(E*0.55);
+  const nCol=Math.max(1,columns.length);
+  let maxLen=1;
+  for(const it of flat) maxLen=Math.max(maxLen, it.y+1+Math.max(0, it.R.bot-1.45, it.L.bot-1.45, it.post.length*0.5-0.45));
+  const W=Math.ceil(pad*2+((nCol-1)*colPitch+1+rMax+lMax)*E);
+  const H=Math.ceil(pad*2+(head+maxLen+tail)*E);
+  const colX=k=>W-pad-(rMax+0.5+k*colPitch)*E;
+  const top0=pad+head*E;
+
+  /* 6. 描く部品へ */
+  const prims=[], boxes=new Map();
+  const G=(ch,x,y,s,k,extra)=>prims.push(Object.assign({t:"g",ch,x,y,s,k},extra||{}));
+  const SQ=(x,y,s,k)=>prims.push({t:"r",x:x+s*0.07,y:y+s*0.07,w:s*0.86,h:s*0.86,sw:Math.max(0.7,E*0.028),k});
+  const kana=(ch,x,y,s,k)=>{
+    if(ch==="□") return SQ(x,y,s,k);
+    if(ch==="ー") return G(ch,x,y,s,k,{rot:90});
+    if(SMALL_KANA.includes(ch)) return G(ch,x+s*0.10,y-s*0.10,s,k);
+    G(ch,x,y,s,k);
+  };
+  const kTop=1+Math.min((P-1-KS)/2+0.02, 0.14);
+
+  columns.forEach((col,ci)=>{
+    const cx=colX(ci);
+    col.items.forEach((it,k)=>{
+      const c=it.c, y0=top0+it.y*E, xl=cx-E/2;
+      const nxt=col.items[k+1];
+      boxes.set(it.i,{i:it.i,cx,y:y0,col:ci,x:cx-(0.5+lMax)*E,w:(1+lMax+rMax)*E,
+                      h:(nxt?(nxt.y-it.y):Math.max(it.adv,P))*E, ext:it.kext});
+      if(!c.mask) G(c.ch,xl,y0,E,c.oki?"oki":"base");
+      // 開き括弧
+      it.pre.forEach((q,j)=>{
+        const s=it.pre.length-1-j;
+        G(q.ch,xl,y0-(s+1)*0.5*E-0.5*E,E,"punct",{rot:90});
+        boxes.set(q.i,{i:q.i,cx,y:y0-(s+1)*0.5*E,col:ci,punct:true});
+      });
+      // 句読点・閉じ括弧・中黒
+      let py=1.027;
+      it.post.forEach((q,j)=>{
+        if(STOPS.includes(q.ch)) G(q.ch,xl+0.53*E,y0+(py-0.55)*E,E,"punct");
+        else if(q.ch===MIDDOT){
+          const yy = j===0 ? 1+(P-1+(half?0.5:0))/2-0.5 : py-0.25;
+          G(q.ch,xl,y0+yy*E,E,"punct");
+        }
+        else G(q.ch,xl,y0+(py-0.027)*E,E,"punct",{rot:90});
+        boxes.set(q.i,{i:q.i,cx,y:y0+py*E,col:ci,punct:true});
+        py+=0.5;
+      });
+      // 右：振り仮名と送り仮名
+      const R=it.R, x1=cx+(0.5+0.06)*E, s=K*E;
+      if(R.cols){
+        it.rb.forEach((ch,j)=>kana(ch,x1+R.rcol*s,y0+(R.ry+j*R.pr)*E,s,"ruby"));
+        const a=R.osp?R.osp[0]:0;                 // 二行に割った送り仮名：先の a 字は外側の行、続きは字に接する行
+        it.ok.forEach((ch,j)=> j<a ? kana(ch,x1+s,y0+(R.o1+j*R.po)*E,s,"okuri")
+                                   : kana(ch,x1,  y0+(R.oy+(j-a)*R.po)*E,s,"okuri"));
+      }
+      if(it.G) it.G.kana.forEach((ch,j)=>kana(ch,x1+it.G.col*s,top0+(it.G.y+j*K)*E,s,"ruby"));
+      // 左：再読文字の二度目の読み
+      if(it.lf.length){
+        const x2=cx-(0.5+0.05+K)*E;
+        it.lf.forEach((ch,j)=>kana(ch,x2,y0+(it.L.oy+j*it.L.po)*E,s,"left"));
+      }
+      // 返り点（字間の左寄り）
+      if(it.kaeri){
+        const f=KS*E, kx=xl+0.03*E, ky=y0+kTop*E;
+        if(it.kaeri==="blank") SQ(kx,ky,f,"kaeri");
+        else{
+          const m=MARKS[it.kaeri];
+          if(it.kaeri==="re") G("レ",kx-0.03*E,ky,f,"kaeri");
+          else if(it.kaeri==="ichire"){                     // 一の中心をレの起筆に置く
+            G("レ",kx,ky+0.05*f,f,"kaeri");
+            G("一",kx-0.32*f,ky+0.05*f-0.33*f,f,"kaeri",{sx:0.78});
+          }else if(m.re){
+            const f2=f*0.86;
+            G(m.glyph,kx,ky-0.10*f2,f2,"kaeri");
+            G("レ",kx,ky+0.62*f2,f2,"kaeri");
+          }else G(m.glyph,kx,ky,f,"kaeri");
+        }
+      }
+      // 熟語の連読（竪点）
+      if(c.join && !c.mask && it.kmode==="on"){            // 返り点を隠す・□にする字では竪点も出さない
+        // 上の字のすぐ下から下の字のすぐ上まで、字の中心を細い線で結ぶ（教科書の実測：字間0.555に対し長さ約0.45）
+        const gap=(nxt ? nxt.y-it.y : P)-1;
+        const y1=y0+(1+0.05)*E, y2=y0+(1+Math.max(0.30,gap-0.05))*E;
+        prims.push({t:"l",x1:cx,y1,x2:cx,y2,w:Math.max(0.9,E*0.036),k:"join"});
+      }
+      // 注の記号（字の右肩）
+      if(c.note && !c.mask){
+        const pv=col.items[k-1];
+        const crowd=Math.max(R.cols&&R.top<0.30?it.kext:0, pv&&pv.R.cols&&(pv.y+pv.R.bot>it.y-0.25)?pv.kext:0);
+        const ns=0.36*E, nx=cx+(0.5+0.05+crowd)*E;
+        prims.push({t:"s",str:c.note,x:nx,y:y0-0.14*E,s:ns,k:"note"});
+      }
+    });
+
+    // 空欄（つながった字はひとつの枠に）
+    let run=null;
+    const flush=()=>{
+      if(!run) return;
+      const f=run[0], l=run[run.length-1], lw=Math.max(1.2,E*0.06);
+      const x=cx-0.62*E, y=top0+f.y*E-0.06*E, h=(l.y-f.y+1)*E+0.12*E;
+      prims.push({t:"r",x,y,w:1.24*E,h,sw:lw,k:"mask",fill:true});
+      const lb=f.c.label || (O.numbering?(f.c.klabel||""):"");
+      if(lb) prims.push({t:"s",str:lb,x:cx,y:y+h/2-0.26*E,s:0.52*E,k:"label",mid:true});
+      run=null;
+    };
+    col.items.forEach(it=>{ if(it.c.mask) (run=run||[]).push(it); else flush(); });
+    flush();
+
+    if(O.lineNo && (ci+1)%5===0){
+      prims.push({t:"s",str:String(ci+1),x:cx,y:top0+(Lmax-(P-1)+0.95)*E,s:0.34*E,k:"lineno",mid:true});
+    }
+  });
+
+  // 傍線（訓点の外側・右）
+  for(const gr of groups){
+    const lw=Math.max(1.3,E*0.045);
+    const segs=new Map();
+    gr.items.forEach(it=>{ (segs.get(it.col)||segs.set(it.col,[]).get(it.col)).push(it); });
+    let first=true;
+    for(const [ci,its] of segs){
+      const f=its[0], l=its[its.length-1];
+      const x=colX(ci)+(0.5+gr.ext+0.13)*E;
+      const lastPunctMarked = l.post.some(q=>cells[q.i] && cells[q.i].mark);
+      const y1=top0+f.y*E-0.03*E, y2=top0+(l.y+1.03+(lastPunctMarked?0.42:0))*E;
+      if(gr.type==="double"){
+        const d=lw*1.15, w2=lw*0.72;
+        prims.push({t:"l",x1:x-d,y1,x2:x-d,y2,w:w2,k:"side"},{t:"l",x1:x+d,y1,x2:x+d,y2,w:w2,k:"side"});
+      }else if(gr.type==="wave"){
+        prims.push({t:"w",x,y1,y2,amp:E*0.06,wl:E*0.40,w:lw*0.9,k:"side"});
+      }else prims.push({t:"l",x1:x,y1,x2:x,y2,w:lw,k:"side"});
+      if(first && gr.label) prims.push({t:"s",str:gr.label,x:colX(ci)+gr.lx*E,y:y1-0.50*E,s:0.42*E,k:"label",mid:true});
+      first=false;
+    }
+  }
+  return {W,H,prims,boxes,colPitch:colPitch*E,nCol,top0,pad,E};
+}
+
+/* ---------- SVG に出す ---------- */
+const xmlEsc = t => String(t).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const BASELINE = 0.88;
+const KAERI_BOLD = 0.035;                   // 返り点は細い明朝だと弱いので、わずかに太らせる                      // 和文の仮想ボディ上端から欧文ベースラインまで
+function inkOf(k,O,ui){
+  if(O.shu && (k==="okuri"||k==="left"||k==="kaeri"||k==="join")) return "#A82F1E";
+  if(ui && k==="oki") return "#8b8f96";
+  return "#111111";
+}
+const r2 = n => Math.round(n*100)/100;
+function primsToSVG(L, O, ui){
+  const out=[];
+  for(const p of L.prims){
+    const col=inkOf(p.k,O,ui);
+    if(p.t==="g"){
+      const cx=p.x+p.s/2, by=p.y+p.s*BASELINE;
+      let tf="";
+      if(p.rot) tf=` transform="rotate(${p.rot} ${r2(cx)} ${r2(p.y+p.s/2)})"`;
+      else if(p.sx) tf=` transform="translate(${r2(cx)} 0) scale(${p.sx} 1) translate(${r2(-cx)} 0)"`;
+      const bold = p.k==="kaeri" ? ` stroke="${col}" stroke-width="${r2(p.s*KAERI_BOLD)}"` : "";
+      out.push(`<text x="${r2(cx)}" y="${r2(by)}" font-size="${r2(p.s)}" fill="${col}"${bold}${tf}>${xmlEsc(p.ch)}</text>`);
+    }else if(p.t==="s"){
+      out.push(`<text x="${r2(p.x)}" y="${r2(p.y+p.s*BASELINE)}" font-size="${r2(p.s)}" fill="${col}" text-anchor="${p.mid?"middle":"start"}">${xmlEsc(p.str)}</text>`);
+    }else if(p.t==="l"){
+      out.push(`<line x1="${r2(p.x1)}" y1="${r2(p.y1)}" x2="${r2(p.x2)}" y2="${r2(p.y2)}" stroke="${col}" stroke-width="${r2(p.w)}"/>`);
+    }else if(p.t==="r"){
+      out.push(`<rect x="${r2(p.x)}" y="${r2(p.y)}" width="${r2(p.w)}" height="${r2(p.h)}" fill="${p.fill?"#fff":"none"}" stroke="${col}" stroke-width="${r2(p.sw)}"/>`);
+    }else if(p.t==="w"){
+      out.push(`<path d="${wavePath(p)}" fill="none" stroke="${col}" stroke-width="${r2(p.w)}"/>`);
+    }
+  }
+  return out.join("");
+}
+function wavePath(p){
+  const n=Math.max(2,Math.round((p.y2-p.y1)/(p.wl/2)));
+  const h=(p.y2-p.y1)/n; let d=`M${r2(p.x)} ${r2(p.y1)}`;
+  for(let i=0;i<n;i++){
+    const s=i%2?-1:1, y=p.y1+i*h;
+    d+=` Q${r2(p.x+s*p.amp*2)} ${r2(y+h/2)} ${r2(p.x)} ${r2(y+h)}`;
+  }
+  return d;
+}
+function svgDocument(L, O, unitPt){
+  const fam=FONTS[O.font]?FONTS[O.font].css:FONTS.mincho.css;
+  const size = unitPt ? ` width="${r2(L.W/L.E*unitPt)}pt" height="${r2(L.H/L.E*unitPt)}pt"` : ` width="${L.W}" height="${L.H}"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg"${size} viewBox="0 0 ${L.W} ${L.H}">`
+    + `<rect width="${L.W}" height="${L.H}" fill="#ffffff"/>`
+    + `<g font-family='${fam.replace(/'/g,"")}' text-anchor="middle">${primsToSVG(L,O,false)}</g></svg>`;
+}
+
+/* ---------- Canvas に出す（PNG 用） ---------- */
+function drawCanvas(ctx, L, O, scale){
+  const fam=FONTS[O.font]?FONTS[O.font].css:FONTS.mincho.css;
+  ctx.save(); ctx.scale(scale,scale);
+  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,L.W,L.H);
+  ctx.textBaseline="alphabetic";
+  for(const p of L.prims){
+    const col=inkOf(p.k,O,false);
+    ctx.fillStyle=col; ctx.strokeStyle=col;
+    if(p.t==="g"){
+      const cx=p.x+p.s/2, by=p.y+p.s*BASELINE;
+      ctx.font=`${p.s}px ${fam}`; ctx.textAlign="center";
+      if(p.rot||p.sx){
+        ctx.save();
+        if(p.rot){ ctx.translate(cx,p.y+p.s/2); ctx.rotate(p.rot*Math.PI/180); ctx.translate(-cx,-(p.y+p.s/2)); }
+        else{ ctx.translate(cx,0); ctx.scale(p.sx,1); ctx.translate(-cx,0); }
+        ctx.fillText(p.ch,cx,by); if(p.k==="kaeri"){ ctx.lineWidth=p.s*KAERI_BOLD; ctx.strokeText(p.ch,cx,by); } ctx.restore();
+      }else{ ctx.fillText(p.ch,cx,by); if(p.k==="kaeri"){ ctx.lineWidth=p.s*KAERI_BOLD; ctx.strokeText(p.ch,cx,by); } }
+    }else if(p.t==="s"){
+      ctx.font=`${p.s}px ${fam}`; ctx.textAlign=p.mid?"center":"left";
+      ctx.fillText(p.str,p.x,p.y+p.s*BASELINE);
+    }else if(p.t==="l"){
+      ctx.lineWidth=p.w; ctx.beginPath(); ctx.moveTo(p.x1,p.y1); ctx.lineTo(p.x2,p.y2); ctx.stroke();
+    }else if(p.t==="r"){
+      if(p.fill){ ctx.fillStyle="#ffffff"; ctx.fillRect(p.x,p.y,p.w,p.h); }
+      ctx.lineWidth=p.sw; ctx.strokeRect(p.x,p.y,p.w,p.h);
+    }else if(p.t==="w"){
+      ctx.lineWidth=p.w; ctx.stroke(new Path2D(wavePath(p)));
+    }
+  }
+  ctx.restore();
+}
+
+/* ===================================================================
+   画面
+   =================================================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const IN_ARTIFACT = !!(window.claude && typeof window.claude.use==="function");
+
+const SAMPLE_TITLE = "論語　学而（見本）";
+const SAMPLE_H = "子曰学而時習之不亦説乎有朋自遠方来不亦楽乎人不知而不慍不亦君子乎";
+const SAMPLE_Y = "子《し》曰《い》はく、学《まな》びて時《とき》に之《これ》を習《なら》ふ、亦《ま》た説《よろこ》ばしからずや。朋《とも》有《あ》り｜遠方《ゑんぱう》自《よ》り来《き》たる、亦《ま》た楽《たの》しからずや。人《ひと》知《し》らずして慍《うら》みず、亦《ま》た｜君子《くんし》ならずや。";
+
+let S = Object.assign({
+  title:"", cells:[], yomiSrc:"", warn:[],
+  sel:null, range:null, tab:"in",
+  style:"kyokasho", fit:true, fs:28, per:17,
+  indent:true, lineNo:false, font:"mincho", shu:false,
+  layers:{kaeri:"on", okuri:"on", ruby:"on", punct:"on"},
+  maskAnn:false, mkSeries:"a", bkSeries:"ア",
+  dpi:600, pt:12, useRuby:true, joshiRuby:false, showYomi:true
+}, pick(STYLES.kyokasho, STYLE_KEYS));
+function pick(o,keys){ const r={}; keys.forEach(k=>r[k]=o[k]); return r; }
+const opts = fs => ({fs:fs||S.fs, per:S.per, pitch:S.pitch, colPitch:S.colPitch, kana:S.kana, kaeri:S.kaeri,
+  punct:S.punct, overflow:S.overflow, squeeze:S.squeeze, indent:S.indent, lineNo:S.lineNo, font:S.font, shu:S.shu,
+  numbering:true, maskAnn:S.maskAnn, mkSeries:S.mkSeries, bkSeries:S.bkSeries, layers:S.layers});
+
+let L=null;                      // いま画面に出ている組み
+const isKanji = c => c && c.ch!=="\n" && !isPunct(c.ch);
+const kanjiCount = cells => cells.filter(isKanji).length;
+
+/* ---------- 元に戻す・やり直す ---------- */
+const undoStack=[], redoStack=[]; let undoHold=null;
+const stateNow = () => JSON.stringify({cells:S.cells, yomiSrc:S.yomiSrc, warn:warnIdx()});
+function snapshot(tag){
+  if(tag && undoHold===tag) return;            // 同じ欄を打ち続けている間は一回ぶん
+  undoHold=tag||null;
+  undoStack.push(stateNow()); if(undoStack.length>80) undoStack.shift();
+  redoStack.length=0; syncUndo();
+}
+function restoreState(s){
+  const d=JSON.parse(s);
+  S.cells=d.cells.map(reviveCell); S.yomiSrc=d.yomiSrc;
+  S.warn=(d.warn||[]).map(w=>({m:w.m,c:S.cells[w.i]})).filter(w=>w.c);
+  undoHold=null; popFor=null;
+  if(S.sel!=null && (S.sel>=S.cells.length || !isKanji(S.cells[S.sel]))) S.sel=null;
+  S.range=null; syncInputs(); syncUndo(); render(); persist();
+}
+function undo(){ if(!undoStack.length) return; redoStack.push(stateNow()); restoreState(undoStack.pop()); }
+function redo(){ if(!redoStack.length) return; undoStack.push(stateNow()); restoreState(redoStack.pop()); }
+function syncUndo(){ $("#undo").disabled=!undoStack.length; $("#redo").disabled=!redoStack.length; }
+const reviveCell = c => { const n=Object.assign(blank(c.ch),c); n.vis=Object.assign({ruby:"",okuri:"",kaeri:"",left:""},c.vis||{}); return n; };
+const warnIdx = () => S.warn.map(w=>({m:w.m,i:S.cells.indexOf(w.c)})).filter(w=>w.i>=0);
+
+/* ---------- 紙を描く ---------- */
+// 「画面に合わせる」：一行がまるごと見える大きさを選ぶ（縦に送らなくてよいように）
+function screenFs(){
+  if(!S.fit) return S.fs;
+  const paper=$("#paper"), avail=paper.clientHeight-34;
+  if(avail<120) return S.fs;
+  const T=layoutDoc(S.cells, opts(20), {});
+  // 仮名が読める大きさ（24px）は下回らない。入りきらないぶんは縦に送る
+  return Math.max(FIT_MIN, Math.min(44, Math.floor(20*avail/T.H)));
+}
+let refit=false; const FIT_MIN=24;
+function render(){
+  $("#yomibox").classList.toggle("closed", !S.showYomi);
+  const fs=screenFs(), O=opts(fs), finish=S.tab==="out";
+  relabel(S.cells, O);
+  L=layoutDoc(S.cells, O, {});
+  const fam=FONTS[S.font]?FONTS[S.font].css:FONTS.mincho.css;
+  const under=[], over=[];
+  const flagged=new Set(S.warn.map(w=>w.c));
+  for(const b of L.boxes.values()){
+    if(b.punct) continue;
+    const c=S.cells[b.i];
+    const inR=S.range && b.i>=S.range[0] && b.i<=S.range[1];
+    if(inR) under.push(`<rect class="rng" x="${r2(b.x)}" y="${r2(b.y-2)}" width="${r2(b.w)}" height="${r2(b.h)}"/>`);
+    if(b.i===S.sel && !finish) under.push(`<rect class="sel" x="${r2(b.x)}" y="${r2(b.y-2)}" width="${r2(b.w)}" height="${r2(L.E+4)}" rx="2"/>`);
+    if(!finish){
+      if(flagged.has(c)) over.push(`<circle class="flag" cx="${r2(b.cx-L.E*0.5-3)}" cy="${r2(b.y+3)}" r="3.2"><title>確認が必要な字</title></circle>`);
+      if((c.vis.kaeri&&c.kaeri)||(c.vis.okuri&&c.okuri)||(c.vis.ruby&&c.ruby)||(c.vis.left&&c.left)) over.push(`<circle class="ovr" cx="${r2(b.cx-L.E*0.5-3)}" cy="${r2(b.y+L.E*0.5)}" r="2.6"><title>この字だけ訓点の表示を変えています</title></circle>`);
+    }
+    over.push(`<rect class="hit" data-i="${b.i}" x="${r2(b.x)}" y="${r2(b.y-2)}" width="${r2(b.w)}" height="${r2(b.h)}"/>`);
+  }
+  $("#sheet").innerHTML =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${L.W}" height="${L.H}" viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="組版した漢文">`
+    + `<g class="ui">${under.join("")}</g>`
+    + `<g font-family='${fam.replace(/'/g,"")}' text-anchor="middle">${primsToSVG(L,O,!finish)}</g>`
+    + `<g class="ui">${over.join("")}</g></svg>`;
+  if(S.fit){ $("#fs-o").value=fs+"px"; }
+  renderStatus(); renderYomi(); paintRangeInfo(); showPop();
+  // 帯の高さが変わって紙がはみ出したら、もう一度だけ合わせ直す
+  const p=$("#paper");
+  if(S.fit && !refit && fs>FIT_MIN && p.scrollHeight>p.clientHeight+1){ refit=true; render(); refit=false; }
+}
+function scrollToRight(){ const p=$("#paper"); p.scrollLeft=p.scrollWidth; }
+function scrollToCell(i){
+  const el=$(`#sheet .hit[data-i="${i}"]`); if(!el) return;
+  const p=$("#paper"), r=el.getBoundingClientRect(), pr=p.getBoundingClientRect();
+  if(r.left<pr.left+30) p.scrollLeft-=(pr.left+pr.width*0.35-r.left);
+  else if(r.right>pr.right-30) p.scrollLeft+=(r.right-(pr.right-pr.width*0.35));
+  if(r.top<pr.top+10) p.scrollTop-=(pr.top+60-r.top);
+  else if(r.bottom>pr.bottom-10) p.scrollTop+=(r.bottom-(pr.bottom-60));
+}
+// 縦に送るものがないときは、ホイールで行（横）を送る
+$("#paper").addEventListener("wheel", e=>{
+  const p=e.currentTarget;
+  if(e.ctrlKey || e.shiftKey || Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+  if(p.scrollHeight>p.clientHeight+1 || p.scrollWidth<=p.clientWidth) return;
+  p.scrollLeft-=e.deltaY; e.preventDefault();
+},{passive:false});
+let resizeT=null;
+window.addEventListener("resize",()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ if(S.fit) render(); },120); });
+
+/* ---------- 照合：書き下し文と突き合わせる ---------- */
+function compare(){
+  const ref=normYomi(trimSource(S.yomiSrc||"","yomisrc"));
+  const km=kakikudashiMap(S.cells);
+  const chars=[...km.text], gen=[], src=[], raw=[];
+  chars.forEach((ch,k)=>{ if(normYomi(ch)){ gen.push(ch); src.push(km.src[k]); raw.push(k); } });
+  if(!ref) return {has:false, km, chars};
+  const R=[...ref];
+  let i=0; while(i<gen.length && i<R.length && gen[i]===R[i]) i++;
+  if(i===gen.length && i===R.length) return {has:true, ok:true, km, chars};
+  const cell = src[Math.min(i,src.length-1)];
+  return {has:true, ok:false, at:i, cell, rawAt: i<raw.length?raw[i]:chars.length, km, chars,
+          g:gen.slice(Math.max(0,i-8),i+10).join(""), r:R.slice(Math.max(0,i-8),i+10).join("")};
+}
+let CMP=null;
+function reviewList(){               // 確認が必要な字：[{i, m, kind}]
+  const t=[]; const add=(c,m,kind)=>{ const i=S.cells.indexOf(c); if(i>=0 && !t.some(x=>x.i===i)) t.push({i,m,kind}); };
+  if(CMP && CMP.has && !CMP.ok && CMP.cell) add(CMP.cell,"このあたりで、いまの訓点の読みが書き下し文と食い違います","bad");
+  S.warn.forEach(w=>add(w.c,w.m,"warn"));
+  return t;
+}
+function renderStatus(){
+  CMP=compare();
+  const box=$("#status"); let h="";
+  if(!CMP.has) h+=`<span class="pill idle">書き下し文なし</span><span>書き下し文を入れると、訓点が自動で付き、照合もできます。</span>`;
+  else if(CMP.ok) h+=`<span class="pill ok">✓ 書き下し文と一致</span>`;
+  else h+=`<span class="pill bad">食い違い</span>`
+    + `<span>いまの訓点 <code>${esc(CMP.g)}</code> ／ 書き下し文 <code>${esc(CMP.r)}</code></span>`;
+  if(S.sample) h+=`<span>見本を表示中。「① 入力」で白文と書き下し文を入れ替えてください。</span>`;
+  if(S.warn.length) h+=`<span class="pill warn">要確認 ${S.warn.length}件</span>`;
+  box.innerHTML=h;
+  $("#nextrev").hidden=!reviewList().length;
+}
+$("#nextrev").addEventListener("click",()=>nextReview());
+function nextReview(){
+  const t=reviewList().map(x=>x.i).sort((a,b)=>a-b); if(!t.length) return;
+  const cur=S.sel==null?-1:S.sel;
+  const nx=t.find(i=>i>cur);
+  if(S.tab!=="ed") setTab("ed");
+  select(nx!=null?nx:t[0]);
+}
+function renderYomi(){
+  const el=$("#yomi"), box=$("#yomibox");
+  $("#yomitoggle").textContent=S.showYomi?"たたむ":"ひらく";
+  if(!S.showYomi || !CMP){ el.textContent=""; return; }
+  const {chars,km}=CMP, bad=(CMP.has&&!CMP.ok)?CMP.rawAt:-1;
+  const idx=new Map(S.cells.map((c,i)=>[c,i]));
+  let h="", k=0;
+  while(k<chars.length){
+    const c=km.src[k]; let j=k, t="";
+    while(j<chars.length && km.src[j]===c){ t+= j===bad ? `<mark>${esc(chars[j])}</mark>` : esc(chars[j]); j++; }
+    const i=idx.get(c);
+    h+=`<span data-i="${i}"${i===S.sel?' class="cur"':""}>${t}</span>`; k=j;
+  }
+  if(bad>=chars.length) h+=`<mark>▯</mark>`;
+  el.innerHTML=h;
+  const cur=el.querySelector(".cur"); if(cur && (cur.offsetTop<el.scrollTop || cur.offsetTop>el.scrollTop+el.clientHeight-20)) el.scrollTop=cur.offsetTop-20;
+}
+$("#yomi").addEventListener("click", e=>{
+  const sp=e.target.closest("span[data-i]"); if(!sp) return;
+  const i=+sp.dataset.i; if(!isKanji(S.cells[i])) return;
+  if(S.tab!=="ed") setTab("ed"); anchor=i; select(i);
+});
+$("#yomitoggle").addEventListener("click",()=>{ S.showYomi=!S.showYomi; render(); persist(); });
+
+/* ---------- 選ぶ ---------- */
+let dragFrom=null, dragged=false, anchor=null, rangeAnchor=null, rangeHead=null, pickFrom=null;
+function select(i){ S.sel=i; S.range=null; rangeAnchor=null; pickFrom=null; render(); if(i!=null) scrollToCell(i); }
+function setRange(a,b){
+  rangeAnchor=a; rangeHead=b;
+  S.range=[Math.min(a,b),Math.max(a,b)]; S.sel=null; pickFrom=null;
+  let e=S.range[1];                  // 範囲の末尾に続く句読点は含める（傍線が句点まで届くように）
+  while(S.cells[e+1] && (STOPS+CLOSERS).includes(S.cells[e+1].ch)) e++;
+  S.range[1]=e;
+  render(); scrollToCell(b);
+}
+function clearSel(){ if(S.sel!=null||S.range||pickFrom!=null){ S.sel=null; S.range=null; pickFrom=null; render(); } }
+$("#sheet").addEventListener("pointerdown", e=>{
+  const h=e.target.closest(".hit"); if(!h) return;
+  dragFrom=+h.dataset.i; dragged=false;
+});
+document.addEventListener("pointermove", e=>{
+  if(dragFrom==null) return;
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  const h=el && el.closest && el.closest(".hit"); if(!h) return;
+  const i=+h.dataset.i;
+  if(i===dragFrom && !dragged) return;
+  dragged=true; rangeHead=i;
+  const a=Math.min(dragFrom,i), b=Math.max(dragFrom,i);
+  $$("#sheet .hit").forEach(r=>{ const k=+r.dataset.i; r.style.fill = (k>=a&&k<=b) ? "rgba(42,90,140,.18)" : ""; });
+});
+document.addEventListener("pointerup", e=>{
+  if(dragFrom==null) return;
+  const from=dragFrom; dragFrom=null;
+  if(dragged){ if(S.tab==="in") setTab("ed"); setRange(from,rangeHead); return; }
+  const h=e.target.closest && e.target.closest(".hit");
+  if(!h) return;
+  const i=+h.dataset.i;
+  if(pickFrom!=null && pickFrom!==i){ setRange(pickFrom,i); return; }
+  if(e.shiftKey && anchor!=null && anchor!==i){ setRange(anchor,i); return; }
+  anchor=i;
+  if(S.tab==="out"){ clearSel(); return; }          // 書き出しの画面では、クリックは「全体に戻す」
+  if(S.tab==="in") setTab("ed");
+  select(i===S.sel?null:i);
+});
+$("#paper").addEventListener("pointerdown", e=>{ if(!e.target.closest(".hit")) clearSel(); });
+function step(d){
+  let i=(S.sel==null?(d>0?-1:S.cells.length):S.sel)+d;
+  while(i>=0 && i<S.cells.length && !isKanji(S.cells[i])) i+=d;
+  if(i>=0 && i<S.cells.length){ anchor=i; select(i); }
+}
+function colMove(d){                 // ← は左の行（先）へ、→ は右の行（前）へ
+  if(S.sel==null){ step(1); return; }
+  const b=L.boxes.get(S.sel); if(!b) return;
+  let best=null;
+  for(const x of L.boxes.values()){ if(x.punct||x.col!==b.col+d) continue; const dy=Math.abs(x.y-b.y); if(!best||dy<best.dy) best={i:x.i,dy}; }
+  if(best){ anchor=best.i; select(best.i); }
+}
+function extend(d){                  // Shift+↑↓ で範囲を伸び縮みさせる
+  let A,H;
+  if(S.range){ A=rangeAnchor!=null?rangeAnchor:S.range[0]; H=rangeHead!=null?rangeHead:S.range[1]; }
+  else if(S.sel!=null){ A=H=S.sel; } else return;
+  let i=H+d; while(i>=0 && i<S.cells.length && !isKanji(S.cells[i])) i+=d;
+  if(i<0||i>=S.cells.length) return;
+  if(i===A){ anchor=A; select(A); return; }
+  setRange(A,i);
+}
+
+/* ---------- 右の欄：選んだ字の訓点 ---------- */
+const KGRID=[["","なし","0"],["re","レ","R"],["ichi","一","1"],["ni","二","2"],["san","三","3"],["yon","四","4"],
+             ["jo","上","Q"],["chu","中","W"],["ge","下","E"],["kou","甲","A"],["otsu","乙","S"],["hei","丙","D"],
+             ["ten","天","Z"],["chi","地","X"],["jin","人","C"]];
+function kaeriParts(code){ const m=MARKS[code]; if(!m) return {re:false,base:""}; return {re:!!m.re, base:RE_SPLIT[code]||(code==="re"?"":code)}; }
+// 手を入れた字は「要確認」から外し、手で直した字として覚える。訓点を付けた置き字は、読む字に戻す
+function touch(c, gaveKunten){
+  S.warn=S.warn.filter(w=>w.c!==c); c.man=true;
+  if(gaveKunten && c.oki && (c.kaeri||c.okuri||c.ruby||c.left)) c.oki=false;
+}
+function setKaeri(c,key){
+  const {re,base}=kaeriParts(c.kaeri);
+  if(key==="") c.kaeri="";
+  else if(key==="re") c.kaeri = re ? base : (base ? (RE_COMBO[base]||"re") : "re");
+  else if(base===key) c.kaeri = re ? "re" : "";
+  else c.kaeri = (re && RE_COMBO[key]) ? RE_COMBO[key] : key;
+}
+const tailOf = i => { const t=[]; for(let j=i+1; S.cells[j] && isPunct(S.cells[j].ch); j++) t.push(S.cells[j]); return t; };
+const pop=$("#pop"); let popFor=null;
+const VIS=[["","既定"],["on","表示"],["blank","□"],["off","隠す"]];
+function showPop(){
+  const has = S.tab==="ed" && ((S.sel!=null && isKanji(S.cells[S.sel])) || !!S.range);
+  document.body.classList.toggle("has-sel", has);
+  if(S.tab!=="ed") return;
+  if(S.sel!=null && isKanji(S.cells[S.sel])) return showCell();
+  if(S.range) return showRange();
+  showIdle();
+}
+function showIdle(){
+  const open=new Set([...pop.querySelectorAll("details[open]")].map(d=>d.id));
+  const rv=reviewList().sort((a,b)=>a.i-b.i);
+  pop.innerHTML =
+    `<div class="ih">${pickFrom!=null?"範囲の終わりの字をクリックしてください":"字を選ぶと、ここで訓点を直せます"}</div>`
+    + `<p class="hint">字をクリック → その字の振り仮名・送り仮名・返り点・傍線。<br>なぞる（または Shift+クリック）→ 範囲に傍線・空欄、範囲の訓点を隠す。</p>`
+    + `<div class="cap">確認が必要な箇所${rv.length?`（${rv.length}）`:""}</div>`
+    + (rv.length ? rv.slice(0,40).map(x=>`<button class="rev ${x.kind}" data-go="${x.i}"><b>${esc(S.cells[x.i].ch)}</b>${esc(x.m)}</button>`).join("")
+                 : `<p class="hint" style="margin-top:6px">${CMP&&CMP.has ? "ありません。書き下し文どおりに読めています。" : "書き下し文を入れると、ここに照合の結果が出ます。"}</p>`)
+    + `<details id="d-keys"${open.has("d-keys")?" open":""}><summary>キー操作の一覧</summary><div><dl class="keys">`
+    + `<dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>前後の字へ</dd><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>左右の行へ</dd>`
+    + `<dt><kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd></dt><dd>範囲を選ぶ</dd>`
+    + `<dt><kbd>R</kbd> <kbd>1</kbd>–<kbd>4</kbd></dt><dd>レ点、一二三四点</dd><dt><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd></dt><dd>上中下点</dd>`
+    + `<dt><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>甲乙丙点</dd><dt><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd></dt><dd>天地人点</dd><dt><kbd>0</kbd></dt><dd>返り点を消す</dd>`
+    + `<dt><kbd>F</kbd> / <kbd>O</kbd></dt><dd>振り仮名／送り仮名を打つ</dd><dt><kbd>N</kbd></dt><dd>次の確認箇所へ</dd>`
+    + `<dt><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></dt><dd>元に戻す／やり直す</dd><dt><kbd>Esc</kbd></dt><dd>選択をやめる</dd></dl>`
+    + `<p class="hint">振り仮名・送り仮名の欄の中では、<kbd>Alt</kbd>+上のキーで返り点、<kbd>↑</kbd><kbd>↓</kbd> で前後の字、<kbd>Enter</kbd> で次の字へ、<kbd>Esc</kbd> で欄を出ます。英数入力のときは <kbd>R</kbd> や <kbd>1</kbd> がそのまま効きます。</p></div></details>`
+    + `<details id="d-legend"${open.has("d-legend")?" open":""}><summary>画面だけに出る印</summary><div class="hint">`
+    + `<span><span style="color:#D98A00">●</span> 確認が必要な字</span><span><span style="color:#2A5A8C">●</span> その字だけ訓点の表示を変えている字</span>`
+    + `<span><span style="color:#8b8f96">灰色の字</span>　置き字（読まない字）</span><span>どれも書き出した画像や印刷には出ません。「③ 書き出し」の画面で仕上がりを確かめられます。</span></div></details>`;
+  popFor="idle";
+}
+function showCell(){
+  const c=S.cells[S.sel], key="c"+S.sel;
+  const {re,base}=kaeriParts(c.kaeri);
+  if(popFor!==key){
+    const openMore = pop.querySelector("#d-more") ? pop.querySelector("#d-more").open : false;
+    pop.innerHTML =
+      `<div class="ph"><span class="pc">${esc(c.ch)}</span><span class="pp">${kanjiCount(S.cells.slice(0,S.sel+1))}字目</span>`
+      + `<button data-mv="-1" title="前の字（↑）">↑</button><button data-mv="1" title="次の字（↓）">↓</button><button data-mv="0" title="選択をやめる（Esc）">×</button></div>`
+      + `<label class="f"><span>振り仮名 <kbd>F</kbd></span><input type="text" id="kp-ruby" autocomplete="off"></label>`
+      + `<label class="f"><span>送り仮名 <kbd>O</kbd></span><input type="text" id="kp-okuri" autocomplete="off"></label>`
+      + `<div class="cap">返り点</div><div class="kg">`
+      + KGRID.map(([k,g,key])=>`<button data-k="${k}">${g}<small>${key}</small></button>`).join("") + `</div>`
+      + `<div class="cap">この一字に傍線・空欄</div><div class="bg c4"><button data-m="line">傍線</button><button data-m="wave">波線</button><button data-m="double">二重線</button><button data-m="mask">空欄</button></div>`
+      + `<label class="f" id="kp-label-row"><span>記号</span><input type="text" id="kp-label" maxlength="8" autocomplete="off" placeholder="自動"></label>`
+      + `<button class="mini pick" data-pick="1" style="margin-top:8px">ここから範囲を選ぶ…</button>`
+      + `<div class="cap">この字の直後の句読点・括弧</div>`
+      + `<label class="f"><span>句読点</span><input type="text" id="kp-punct" autocomplete="off" placeholder="なし（例：、 。 。」）"></label>`
+      + `<details id="d-more"${openMore?" open":""}><summary>再読文字・置き字・連読・注・この字だけの表示</summary><div>`
+      + `<label class="f"><span>左の送り仮名</span><input type="text" id="kp-left" autocomplete="off" placeholder="再読の二度目の送り（例：シ）"></label>`
+      + `<label class="f"><span>二度目の読み</span><input type="text" id="kp-lkana" autocomplete="off" placeholder="左に出さない読み（例：べ・ず）"></label>`
+      + `<label class="f"><span>かな書き</span><input type="text" id="kp-kana" autocomplete="off" placeholder="書き下しで仮名にする読み"></label>`
+      + `<label class="f"><span>注の記号</span><input type="text" id="kp-note" autocomplete="off" placeholder="＊ や 1"></label>`
+      + `<label class="f"><span>振り仮名の範囲</span><select id="kp-rspan"><option value="0">この字だけ</option><option value="2">下の字まで（熟語2字）</option><option value="3">熟語3字</option><option value="4">熟語4字</option></select></label>`
+      + `<div class="checks"><label><input type="checkbox" id="kp-oki">置き字</label><label><input type="checkbox" id="kp-sai">再読文字</label><label><input type="checkbox" id="kp-join">下の字と連読（‐）</label></div>`
+      + `<div class="cap">この字だけの表示</div>`
+      + [["ruby","振り仮名"],["okuri","送り仮名"],["kaeri","返り点"],["left","左の送り"]].map(([k,l])=>
+          `<div class="vr"><span>${l}</span><div class="seg" data-vis="${k}">`+VIS.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join("")+`</div></div>`).join("")
+      + `</div></details>`;
+    popFor=key;
+    const set=(id,v)=>{ pop.querySelector(id).value=v; };
+    set("#kp-ruby",c.ruby); set("#kp-okuri",c.okuri); set("#kp-left",c.left); set("#kp-lkana",c.lkana||""); set("#kp-kana",c.kana);
+    set("#kp-note",c.note||""); set("#kp-label",c.label||""); set("#kp-rspan",String(c.rspan>1?c.rspan:0));
+    set("#kp-punct",tailOf(S.sel).map(x=>x.ch).join(""));
+  }
+  pop.querySelector("#kp-label-row").hidden = !(c.mark||c.mask);
+  pop.querySelector("#kp-label").placeholder = `自動（${c.mlabel||c.klabel||"なし"}）`;
+  pop.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.m==="mask" ? !!c.mask : c.mark===b.dataset.m));
+  pop.querySelectorAll(".kg button").forEach(b=>{
+    const k=b.dataset.k;
+    b.setAttribute("aria-pressed", k==="" ? !c.kaeri : (k==="re" ? re : base===k));
+  });
+  pop.querySelector("#kp-oki").checked=!!c.oki; pop.querySelector("#kp-sai").checked=!!c.saidoku; pop.querySelector("#kp-join").checked=!!c.join;
+  pop.querySelectorAll("[data-vis]").forEach(seg=>seg.querySelectorAll("button").forEach(b=>
+    b.setAttribute("aria-pressed",(c.vis[seg.dataset.vis]||"")===b.dataset.v)));
+}
+function showRange(){
+  const [a,b]=S.range, key="r"+a+"-"+b;
+  const ks=S.cells.slice(a,b+1).filter(isKanji), first=ks[0]||{};
+  if(popFor!==key){
+    const text=ks.map(c=>c.ch).join("");
+    pop.innerHTML =
+      `<div class="ph"><span class="pp" style="font-size:13px;color:inherit"><b>${ks.length}字を選択</b>　<span style="font-family:var(--min)">${esc(text.length>12?text.slice(0,5)+"…"+text.slice(-5):text)}</span></span><button data-mv="0" title="選択をやめる（Esc）">×</button></div>`
+      + `<div class="cap">傍線（訓点の右外側に引きます）</div><div class="bg c3"><button data-act="line">傍線</button><button data-act="wave">波線</button><button data-act="double">二重線</button></div>`
+      + `<div class="bg c3"><button data-act="mask">空欄にする</button><button data-act="clear" style="grid-column:span 2">傍線・空欄を消す</button></div>`
+      + `<label class="f" style="margin-top:8px"><span>記号</span><input type="text" id="rp-label" maxlength="8" autocomplete="off"></label>`
+      + `<div class="cap">この範囲の訓点を隠す・□にする</div>`
+      + [["kaeri","返り点"],["okuri","送り仮名"],["ruby","振り仮名"]].map(([k,l])=>
+          `<div class="vr"><span>${l}</span><div class="seg" data-rvis="${k}">`+VIS.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join("")+`</div></div>`).join("")
+      + `<p class="hint" style="margin-top:6px">「隠す」は跡を残さず消します。「□」は小さな四角にします。「既定」で元に戻ります。</p>`
+      + `<button class="btn wide" data-act="export" style="margin-top:12px">この範囲だけを書き出す</button>`;
+    popFor=key;
+  }
+  const li=pop.querySelector("#rp-label");
+  if(document.activeElement!==li) li.value=first.label||"";
+  li.placeholder=(first.mark||first.mask)?`自動（${first.mlabel||first.klabel||"なし"}）`:"傍線か空欄を付けると入れられます";
+  pop.querySelectorAll("[data-rvis]").forEach(seg=>{
+    const vals=new Set(ks.map(c=>c.vis[seg.dataset.rvis]||""));
+    seg.querySelectorAll("button").forEach(bt=>bt.setAttribute("aria-pressed", vals.size===1 && vals.has(bt.dataset.v)));
+  });
+}
+pop.addEventListener("input", e=>{
+  const t=e.target, c=S.sel!=null?S.cells[S.sel]:null;
+  if(t.id==="rp-label"){ if(!S.range) return; const f=S.cells.slice(S.range[0],S.range[1]+1).find(isKanji); if(!f) return; snapshot("lbl"+S.range[0]); f.label=t.value; rerenderKeepFocus(); return; }
+  if(!c) return;
+  if(t.id==="kp-punct"){
+    if(e.isComposing) return;
+    snapshot("pun"+S.sel);
+    const old=tailOf(S.sel), want=[...t.value].filter(isPunct);
+    const nw=want.map(ch=>{ const x=blank(ch); if(old[0]&&old[0].mark){ x.mark=old[0].mark; x.markId=old[0].markId; } return x; });
+    S.cells.splice(S.sel+1, old.length, ...nw); c.pman=true;
+    rerenderKeepFocus(); return;
+  }
+  const map={"kp-ruby":["ruby",toHira],"kp-okuri":["okuri",toKata],"kp-left":["left",null],"kp-lkana":["lkana",toHira],"kp-kana":["kana",null],"kp-note":["note",null],"kp-label":["label",null]}[t.id];
+  if(!map) return;
+  snapshot(t.id+S.sel);
+  let v=t.value;
+  if(map[1] && !e.isComposing){ const cv=map[1](v); if(cv!==v){ const p=t.selectionStart; t.value=v=cv; t.setSelectionRange(p,p); } }
+  c[map[0]]=v;
+  if(t.id!=="kp-label" && t.id!=="kp-note") touch(c, t.id!=="kp-kana" && t.id!=="kp-lkana");
+  rerenderKeepFocus();
+});
+pop.addEventListener("compositionend", e=>{ e.target.dispatchEvent(new Event("input",{bubbles:true})); });
+pop.addEventListener("change", e=>{
+  const c=S.sel!=null?S.cells[S.sel]:null; if(!c) return;
+  const id=e.target.id;
+  if(id==="kp-rspan"){ snapshot(); c.rspan=+e.target.value; touch(c,false); rerenderKeepFocus(); return; }
+  if(id==="kp-oki"||id==="kp-sai"||id==="kp-join"){ snapshot(); c[{ "kp-oki":"oki","kp-sai":"saidoku","kp-join":"join"}[id]]=e.target.checked; touch(c,false); rerenderKeepFocus(); }
+});
+// 入力欄の中でのキー：Alt+キーはいつでも返り点などの操作、↑↓ は欄に入ったまま前後の字へ
+pop.addEventListener("keydown", e=>{
+  const t=e.target;
+  if(t.tagName!=="INPUT" || t.type!=="text") return;
+  e.stopPropagation();
+  if(e.isComposing || e.keyCode===229) return;             // かな漢字変換の途中
+  if(e.altKey && !e.ctrlKey && !e.metaKey){ const k=codeKey(e.code); if(k && shortcut(k)) e.preventDefault(); return; }
+  if(e.ctrlKey || e.metaKey) return;
+  if(e.key==="Enter"){ e.preventDefault(); t.blur(); if(S.sel!=null) step(1); return; }
+  if(e.key==="Escape"){ e.preventDefault(); t.blur(); return; }
+  if((e.key==="ArrowDown"||e.key==="ArrowUp") && S.sel!=null){
+    e.preventDefault(); const id=t.id; t.blur(); step(e.key==="ArrowDown"?1:-1);
+    const el=pop.querySelector("#"+id); if(el){ el.focus(); el.select(); }
+    return;
+  }
+  // 仮名しか入らない欄では、英数字のキーはそのまま操作として扱う（英数入力のとき）
+  if((t.id==="kp-ruby"||t.id==="kp-okuri"||t.id==="kp-left") && /^[a-z0-9]$/i.test(e.key)){
+    if(shortcut(e.key.toLowerCase())) e.preventDefault();
+  }
+});
+pop.addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.go!==undefined){ const i=+b.dataset.go; anchor=i; select(i); return; }
+  if(b.dataset.mv!==undefined){ const d=+b.dataset.mv; if(d===0) clearSel(); else step(d); return; }
+  if(b.dataset.pick!==undefined && S.sel!=null){ pickFrom=S.sel; anchor=S.sel; S.sel=null; render(); toast("範囲の終わりの字をクリックしてください（Esc でやめる）"); return; }
+  if(b.dataset.k!==undefined && S.sel!=null){ snapshot(); setKaeri(S.cells[S.sel], b.dataset.k); touch(S.cells[S.sel],true); rerenderKeepFocus(); return; }
+  if(b.dataset.m!==undefined && S.sel!=null){
+    const c=S.cells[S.sel], m=b.dataset.m; snapshot();
+    if(m==="mask") c.mask=!c.mask;
+    else if(c.mark===m){ c.mark=""; c.markId=0; }
+    else{ c.mark=m; c.markId=1+S.cells.reduce((x,k)=>Math.max(x,k.markId||0),0); }
+    if(!c.mark && !c.mask) c.label="";
+    rerenderKeepFocus(); return;
+  }
+  const seg=b.closest("[data-vis]");
+  if(seg && S.sel!=null){ snapshot(); S.cells[S.sel].vis[seg.dataset.vis]=b.dataset.v; rerenderKeepFocus(); return; }
+  const rseg=b.closest("[data-rvis]");
+  if(rseg && S.range){ snapshot(); eachInRange(c=>{ if(!isPunct(c.ch)) c.vis[rseg.dataset.rvis]=b.dataset.v; }); rerenderKeepFocus(); return; }
+  if(b.dataset.act) rangeAct(b.dataset.act);
+});
+function rerenderKeepFocus(){ render(); persist(); }      // 右の欄は作り直さず、紙だけ更新される
+function eachInRange(fn){ if(!S.range) return; for(let i=S.range[0];i<=S.range[1];i++){ const c=S.cells[i]; if(c && c.ch!=="\n") fn(c,i); } }
+function rangeAct(act){
+  if(!S.range) return;
+  if(act==="export"){ setTab("out"); return; }
+  snapshot();
+  if(act==="clear") eachInRange(c=>{ c.mask=false; c.mark=""; c.markId=0; c.label=""; });
+  else if(act==="mask") eachInRange(c=>{ c.mask=true; });
+  else{
+    const id=1+S.cells.reduce((m,c)=>Math.max(m,c.markId||0),0);
+    eachInRange(c=>{ c.mark=act; c.markId=id; });
+  }
+  render(); persist();
+}
+
+/* ---------- キー操作 ---------- */
+const KEYMAP={r:"re","1":"ichi","2":"ni","3":"san","4":"yon",q:"jo",w:"chu",e:"ge",a:"kou",s:"otsu",d:"hei",z:"ten",x:"chi",c:"jin","0":""};
+const codeKey = c => /^Key[A-Z]$/.test(c) ? c.slice(3).toLowerCase() : (/^(Digit|Numpad)\d$/.test(c) ? c.slice(-1) : "");
+function shortcut(k){                      // 効いたら true
+  if(k==="n"){ nextReview(); return true; }
+  if(S.tab!=="ed" || S.sel==null) return false;
+  if(k in KEYMAP){ snapshot(); setKaeri(S.cells[S.sel],KEYMAP[k]); touch(S.cells[S.sel],true); rerenderKeepFocus(); return true; }
+  if(k==="f"||k==="o"){ const el=pop.querySelector(k==="f"?"#kp-ruby":"#kp-okuri"); if(el){ el.focus(); el.select(); return true; } }
+  return false;
+}
+document.addEventListener("keydown", e=>{
+  const t=e.target, tag=t.tagName;
+  // 文字を打つ欄だけを「入力中」とみなす（スライダーやチェック欄にカーソルがあっても操作キーは効く）
+  const typing = tag==="TEXTAREA" || (tag==="INPUT" && !/^(range|checkbox|radio|button|file)$/.test(t.type));
+  if((e.ctrlKey||e.metaKey) && !typing){
+    const z=e.key.toLowerCase();
+    if(z==="z" && !e.shiftKey){ e.preventDefault(); undo(); return; }
+    if(z==="y" || (z==="z" && e.shiftKey)){ e.preventDefault(); redo(); return; }
+  }
+  if(typing || tag==="SELECT" || e.ctrlKey || e.metaKey) return;
+  if(e.altKey){ const k=codeKey(e.code); if(k && shortcut(k)) e.preventDefault(); return; }
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(tag==="INPUT" && t.type==="range" && /^Arrow/.test(k)) return;
+  if(k==="Enter" && (tag==="BUTTON"||tag==="SUMMARY")) return;
+  if(k==="Escape"){ clearSel(); return; }
+  if(k==="n"){ e.preventDefault(); nextReview(); return; }
+  if(S.tab==="in") return;
+  if(e.shiftKey && (k==="ArrowDown"||k==="ArrowUp")){ e.preventDefault(); extend(k==="ArrowDown"?1:-1); return; }
+  if(k==="ArrowDown"){ e.preventDefault(); step(1); return; }
+  if(k==="ArrowUp"){ e.preventDefault(); step(-1); return; }
+  if(k==="ArrowLeft"){ e.preventDefault(); colMove(1); return; }
+  if(k==="ArrowRight"){ e.preventDefault(); colMove(-1); return; }
+  if(S.sel==null || S.tab!=="ed") return;
+  if(k==="Backspace"||k==="Delete"){ e.preventDefault(); snapshot(); S.cells[S.sel].kaeri=""; touch(S.cells[S.sel],false); rerenderKeepFocus(); return; }
+  if(k==="Enter"){ e.preventDefault(); shortcut("o"); return; }
+  if(shortcut(k)) e.preventDefault();
+});
+
+/* ---------- ① 入力 ---------- */
+const KUN_FIELDS=["ruby","okuri","left","lkana","kaeri","oki","kana","saidoku","join","rspan"];
+// セルの並びを「字＋その後ろの約物」に分ける
+function groupCells(cells){
+  const head=[], groups=[]; let cur=null;
+  for(const c of cells){
+    if(isPunct(c.ch)){ (cur?cur.tail:head).push(c); }
+    else{ cur={k:c,tail:[]}; groups.push(cur); }
+  }
+  return {head,groups};
+}
+function build(keepManual){
+  const h=trimSource($("#src").value,"src"), y=trimSource($("#yomisrc").value,"yomisrc");
+  $("#buildask").hidden=true;
+  if(!h){ toast("白文を入れてください。"); return; }
+  snapshot();
+  try{
+    const res=autoTypeset(h,y,{ruby:$("#useruby").checked, joshiRuby:$("#joshiruby").checked});
+    if(!y){ res.cells.forEach(c=>{ c.oki=false; }); res.warn=[]; }   // 白文だけのときは、置き字扱いも警告もしない
+    let warn=res.warn.filter(w=>w.i>=0).map(w=>({m:w.m,c:res.cells[w.i]}));
+    const og=groupCells(S.cells), ng=groupCells(res.cells);
+    let cells=res.cells, kept=0;
+    // 同じ本文なら、傍線・空欄・注・表示の指定を同じ字へ引き継ぐ。手で直した訓点も、望めばそのまま残す
+    if(og.groups.length===ng.groups.length && og.groups.every((g,i)=>g.k.ch===ng.groups[i].k.ch)){
+      cells=[...ng.head];
+      ng.groups.forEach((g,i)=>{
+        const o=og.groups[i].k, c=g.k; let tail=g.tail;
+        c.mask=o.mask; c.mark=o.mark; c.markId=o.markId; c.label=o.label; c.note=o.note; c.vis=o.vis;
+        if(keepManual && o.man){ KUN_FIELDS.forEach(f=>c[f]=o[f]); c.man=true; kept++; warn=warn.filter(w=>w.c!==c); }
+        if(keepManual && o.pman){ tail=og.groups[i].tail; c.pman=true; }
+        cells.push(c,...tail);
+      });
+    }
+    S.cells=cells; S.warn=warn;
+    S.yomiSrc=$("#yomisrc").value; S.sel=null; S.range=null; S.useRuby=$("#useruby").checked; S.joshiRuby=$("#joshiruby").checked;
+    if(S.samplePer){ S.samplePer=false; S.per=STYLES[S.style].per; }
+    S.sample=false; if(S.title===SAMPLE_TITLE) S.title="";
+    syncInputs();
+    setTab("ed"); render(); scrollToRight(); persist();
+    const c=compare(), n=reviewList().length;
+    toast(!y ? "白文を組みました。字をクリックして訓点を付けます。"
+        : !n ? "訓点を付けました。書き下し文どおりに読めています。"
+        : `訓点を付けました。確認が必要な箇所が ${n} あります（右の一覧か N キーで回れます）。`);
+  }catch(err){ toast("組めませんでした："+(err.message||err)); }
+}
+$("#build").addEventListener("click", ()=>{
+  const n=S.sample?0:S.cells.filter(c=>c.man||c.pman).length;
+  if(!n){ build(false); return; }
+  $("#buildask-t").textContent=`手で直した字が ${n} 字あります。付け直しても残しますか。`;
+  $("#buildask").hidden=false;
+});
+$("#build-keep").addEventListener("click",()=>build(true));
+$("#build-all").addEventListener("click",()=>build(false));
+$("#build-cancel").addEventListener("click",()=>{ $("#buildask").hidden=true; });
+$("#newdoc").addEventListener("click",()=>{
+  snapshot(); S.cells=[]; S.yomiSrc=""; S.warn=[]; S.title=""; S.sample=false; S.sel=null; S.range=null;
+  if(S.samplePer){ S.samplePer=false; S.per=STYLES[S.style].per; }
+  $("#src").value=""; $("#yomisrc").value=""; syncInputs(); render(); persist();
+  toast("消しました。「戻す」で元に戻せます。"); $("#src").focus();
+});
+// 白文を書き換えても、付けた訓点と句読点は同じ字に残す
+function retextKeepPunct(cells, text){
+  const head=[], tails=new Map(); let last=null;
+  for(const c of cells){ if(isPunct(c.ch)){ if(last){ if(!tails.has(last)) tails.set(last,[]); tails.get(last).push(c); } else head.push(c); } else last=c; }
+  const nk=retextCells(cells.filter(c=>!isPunct(c.ch)), [...text].filter(ch=>!isPunct(ch)&&ch!==" "&&ch!=="　"&&ch!=="\t").join(""));
+  const out=[...head];
+  for(const c of nk){ out.push(c); if(tails.has(c)) out.push(...tails.get(c)); }
+  return out;
+}
+$("#src").addEventListener("input", e=>{ snapshot("src"); S.sample=false; S.cells=retextKeepPunct(S.cells, e.target.value.replace(/\r/g,"")); S.warn=S.warn.filter(w=>S.cells.includes(w.c)); S.sel=null; S.range=null; render(); persist(); });
+$("#yomisrc").addEventListener("input", e=>{ S.yomiSrc=e.target.value; renderStatus(); renderYomi(); showPop(); persist(); });
+
+let loadTarget=null;
+$$("[data-load]").forEach(b=>b.addEventListener("click",()=>{ loadTarget=b.dataset.load; $("#srcfile").click(); }));
+$("#srcfile").addEventListener("change", async e=>{
+  const f=e.target.files[0]; if(!f) return; e.target.value="";
+  try{
+    let text;
+    if(/\.docx$/i.test(f.name)) text=docxToText(await unzipEntry(new Uint8Array(await f.arrayBuffer()),"word/document.xml"));
+    else if(/\.(txt|md)$/i.test(f.name)) text=await f.text();
+    else throw new Error("Word の .docx か .txt を選んでください（一太郎の .jtd は読めません）");
+    $("#"+loadTarget).value=trimSource(text,loadTarget);
+    $("#"+loadTarget).dispatchEvent(new Event("input"));
+    toast(`${f.name} を読み込みました。内容を確かめて「訓点を自動で付ける」を押してください。`);
+  }catch(err){ toast("読み込めませんでした："+(err.message||err)); }
+});
+
+/* docx（zip）からルビつきの本文を取り出す */
+async function unzipEntry(u8, want){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  let eo=-1;
+  for(let i=u8.length-22;i>=0;i--) if(u8[i]===0x50&&u8[i+1]===0x4b&&u8[i+2]===0x05&&u8[i+3]===0x06){eo=i;break;}
+  if(eo<0) throw new Error("Word の文書として読めませんでした");
+  const n=dv.getUint16(eo+10,true); let q=dv.getUint32(eo+16,true);
+  const dec=new TextDecoder();
+  for(let i=0;i<n;i++){
+    const method=dv.getUint16(q+10,true), csize=dv.getUint32(q+20,true);
+    const nl=dv.getUint16(q+28,true), el=dv.getUint16(q+30,true), cl=dv.getUint16(q+32,true);
+    const lho=dv.getUint32(q+42,true);
+    const name=dec.decode(u8.subarray(q+46,q+46+nl));
+    if(name===want){
+      const ln=dv.getUint16(lho+26,true), le=dv.getUint16(lho+28,true);
+      const data=u8.subarray(lho+30+ln+le, lho+30+ln+le+csize);
+      if(method===0) return dec.decode(data);
+      const st=new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return dec.decode(await new Response(st).arrayBuffer());
+    }
+    q+=46+nl+el+cl;
+  }
+  throw new Error("文書の本文が見あたりません");
+}
+function docxToText(xml){
+  const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const doc=new DOMParser().parseFromString(xml,"application/xml");
+  const lines=[];
+  for(const p of doc.getElementsByTagNameNS(W,"p")){
+    let buf="";
+    (function walk(node){
+      for(const ch of node.childNodes){
+        if(ch.nodeType!==1) continue;
+        const ln=ch.localName;
+        if(ln==="ruby"){
+          const rt=ch.getElementsByTagNameNS(W,"rt")[0], rb=ch.getElementsByTagNameNS(W,"rubyBase")[0];
+          const base=rb?rb.textContent:"", r=rt?rt.textContent:"";
+          buf += !r ? base : (base.length>1 ? "｜"+base+"《"+r+"》" : base+"《"+r+"》");
+        } else if(ln==="t") buf+=ch.textContent;
+        else if(ln==="br") buf+="\n";
+        else walk(ch);
+      }
+    })(p);
+    lines.push(buf.replace(/^[　 ]+|[　 ]+$/g,""));
+  }
+  return lines.filter((l,i,a)=>l||(i&&a[i-1])).join("\n").replace(/\n{2,}/g,"\n").trim();
+}
+
+
+/* ---------- ② 見本と表示 ---------- */
+const segFill=(el,items)=>{ el.innerHTML=items.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join(""); };
+const segSync=(el,v)=>el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v)===String(v)));
+segFill($("#style"), Object.keys(STYLES).map(k=>[k,STYLES[k].label]));
+segFill($("#fit"), [["1","自動"],["0","手で決める"]]);
+segFill($("#punct"), [["gap","字間に置く"],["half","半角ぶん取る"]]);
+segFill($("#overflow"), [["twocol","二列に分ける"],["space","字間を空ける"]]);
+segFill($("#dpi"), [[300,"標準（300dpi）"],[600,"高精細（600dpi）"]]);
+$$("[data-layer]").forEach(el=>segFill(el, el.dataset.layer==="punct" ? [["on","表示"],["off","隠す"]] : [["on","表示"],["blank","□"],["off","隠す"]]));
+$("#font").innerHTML=Object.keys(FONTS).map(k=>`<option value="${k}">${FONTS[k].label}</option>`).join("");
+const SERIES_LABEL={"a":"a　b　c","A":"A　B　C","ア":"ア　イ　ウ","①":"①　②　③","1":"1　2　3","Ⅰ":"Ⅰ　Ⅱ　Ⅲ","":"付けない"};
+["mkSeries","bkSeries"].forEach(id=>$("#"+id).innerHTML=Object.keys(SERIES_LABEL).map(k=>`<option value="${k}">${SERIES_LABEL[k]}</option>`).join(""));
+$("#pt").innerHTML=[9,10,10.5,11,12,14,16,18].map(v=>`<option value="${v}">${v} pt</option>`).join("");
+
+const changed=()=>{ render(); persist(); };
+const segClick=(id,fn)=>$("#"+id).addEventListener("click", e=>{ const b=e.target.closest("button"); if(b) fn(b.dataset.v); });
+segClick("style", v=>{
+  const keepPer = S.per!==STYLES[S.style].per && !S.samplePer;   // 字数を自分で変えていたら、そのままにする
+  S.style=v; Object.assign(S, pick(STYLES[v],STYLE_KEYS)); if(!keepPer) S.per=STYLES[v].per;
+  syncInputs(); changed(); scrollToRight();
+});
+segClick("fit", v=>{ S.fit=v==="1"; if(!S.fit && L) S.fs=Math.round(L.E); syncInputs(); changed(); });
+segClick("punct", v=>{ S.punct=v; syncInputs(); changed(); });
+segClick("overflow", v=>{ S.overflow=v; syncInputs(); changed(); });
+segClick("dpi", v=>{ S.dpi=+v; syncInputs(); persist(); });
+$("#resetStyle").addEventListener("click", ()=>{ Object.assign(S, pick(STYLES[S.style],STYLE_KEYS)); syncInputs(); changed(); });
+$$("[data-layer]").forEach(el=>el.addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; S.layers[el.dataset.layer]=b.dataset.v; syncInputs(); changed(); }));
+const RANGES={fs:v=>v+"px", per:v=>v+"字", pitch:v=>(+v).toFixed(3), colPitch:v=>(+v).toFixed(2), kana:v=>(+v).toFixed(2), kaeri:v=>(+v).toFixed(2)};
+Object.keys(RANGES).forEach(id=>$("#"+id).addEventListener("input", e=>{ S[id]=+e.target.value; $("#"+id+"-o").value=RANGES[id](S[id]); changed(); }));
+["indent","lineNo","shu","maskAnn"].forEach(id=>$("#"+id).addEventListener("change", e=>{ S[id]=e.target.checked; changed(); }));
+["font","mkSeries","bkSeries"].forEach(id=>$("#"+id).addEventListener("change", e=>{ S[id]=e.target.value; changed(); }));
+$("#pt").addEventListener("change", e=>{ S.pt=+e.target.value; persist(); });
+$("#title").addEventListener("input", e=>{ S.title=e.target.value; persist(); });
+$("#undo").addEventListener("click", undo);
+$("#redo").addEventListener("click", redo);
+
+function syncInputs(){
+  $("#title").value=S.title;
+  if(document.activeElement!==$("#src")) $("#src").value=S.cells.filter(c=>!isPunct(c.ch)).map(c=>c.ch).join("");
+  if(document.activeElement!==$("#yomisrc")) $("#yomisrc").value=S.yomiSrc;
+  $("#useruby").checked=S.useRuby!==false; $("#joshiruby").checked=!!S.joshiRuby;
+  segSync($("#style"),S.style); segSync($("#punct"),S.punct); segSync($("#overflow"),S.overflow); segSync($("#dpi"),S.dpi);
+  segSync($("#fit"),S.fit?"1":"0"); $("#fs-row").hidden=!!S.fit;
+  $$("[data-layer]").forEach(el=>segSync(el,S.layers[el.dataset.layer]));
+  Object.keys(RANGES).forEach(id=>{ $("#"+id).value=S[id]; $("#"+id+"-o").value=RANGES[id](S[id]); });
+  ["indent","lineNo","shu","maskAnn"].forEach(id=>$("#"+id).checked=!!S[id]);
+  ["font","mkSeries","bkSeries"].forEach(id=>$("#"+id).value=S[id]);
+  $("#pt").value=S.pt;
+}
+function setTab(t){
+  const was=S.tab; S.tab=t;
+  $("#app").dataset.tab=t;
+  $$(".steps button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));
+  $$(".pane").forEach(p=>p.hidden = p.dataset.pane!==t);
+  if(t!=="in") $("#buildask").hidden=true;
+  if(was!==t && L){ popFor=null; render(); }      // 右の欄の有無で紙の幅が変わるので組み直す
+}
+$$(".steps button").forEach(b=>b.addEventListener("click",()=>{ setTab(b.dataset.tab); persist(); }));
+
+/* ---------- ③ 書き出し ---------- */
+function paintRangeInfo(){
+  const el=$("#rangeinfo"); if(!el) return;
+  const r=S.range, n=kanjiCount(r?S.cells.slice(r[0],r[1]+1):S.cells);
+  el.textContent = r ? `選んだ範囲だけを書き出します（${n}字）。` : `全体を書き出します（${n}字）。一部だけにするときは、紙の上でなぞって選びます。`;
+  $("#rangeall").disabled=!r;
+}
+$("#rangeall").addEventListener("click",()=>{ S.range=null; render(); });
+// 書き出しの大きさは画面の表示とは無関係に、「Word での字の大きさ × 解像度」で決める
+function exportLayout(emPx){
+  const O=opts(emPx); relabel(S.cells,O);
+  return {O, L:layoutDoc(S.cells,O,{range:S.range||undefined, pad:Math.round(emPx*0.3)})};
+}
+async function fontsReady(O){
+  try{
+    const fam=FONTS[O.font].css, txt=S.cells.map(c=>c.ch+c.ruby+c.okuri+c.left).join("")+"レ一二三四上中下甲乙丙天地人";
+    await document.fonts.load(`${O.fs}px ${fam}`, txt);
+  }catch(e){}
+}
+function crc32(u8){
+  let c, crc=~0;
+  for(let n=0;n<u8.length;n++){ c=(crc^u8[n])&0xff; for(let k=0;k<8;k++) c=c&1?0xedb88320^(c>>>1):c>>>1; crc=(crc>>>8)^c; }
+  return ~crc>>>0;
+}
+async function withDpi(blob, dpi){            // Word が大きさを読めるよう、PNG に解像度を書き込む
+  const u8=new Uint8Array(await blob.arrayBuffer());
+  const ppm=Math.round(dpi/0.0254);
+  const chunk=new Uint8Array(21), dv=new DataView(chunk.buffer);
+  dv.setUint32(0,9); chunk.set([0x70,0x48,0x59,0x73],4); dv.setUint32(8,ppm); dv.setUint32(12,ppm); chunk[16]=1;
+  dv.setUint32(17,crc32(chunk.subarray(4,17)));
+  const out=new Uint8Array(u8.length+21);
+  out.set(u8.subarray(0,33),0); out.set(chunk,33); out.set(u8.subarray(33),54);
+  return new Blob([out],{type:"image/png"});
+}
+async function makePng(){
+  let emPx=Math.max(16, Math.round(S.pt/72*S.dpi));
+  let {O,L:X}=exportLayout(emPx);
+  const LIMIT=48e6;                              // 画像が大きすぎると作れない端末があるので、上限を超えたら細かさを落とす
+  if(X.W*X.H>LIMIT){ emPx=Math.floor(emPx*Math.sqrt(LIMIT/(X.W*X.H))); ({O,L:X}=exportLayout(emPx)); makePng.reduced=true; } else makePng.reduced=false;
+  await fontsReady(O);
+  const cv=document.createElement("canvas");
+  cv.width=X.W; cv.height=X.H;
+  drawCanvas(cv.getContext("2d"),X,O,1);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  if(!blob) throw new Error("画像が大きすぎます。範囲を分けるか、細かさを「標準」にしてください");
+  return withDpi(blob, emPx*72/S.pt);
+}
+function makeSvg(){ const {O,L:X}=exportLayout(100); return svgDocument(X,O,S.pt); }
+const fileBase=()=> (S.title||"漢文").replace(/[\\/:*?"<>|]/g,"").trim()||"漢文";
+async function saveFile(name, data){
+  if(IN_ARTIFACT){
+    const d=await window.claude.use("downloads");
+    if(!d) throw new Error("この画面では保存できません");
+    await d.save({filename:name, data}); return;
+  }
+  const blob=data instanceof Blob?data:new Blob([data],{type:"application/octet-stream"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function showImage(blob,msg){
+  const fr=new FileReader();
+  fr.onload=()=>{ $("#modal-img").src=fr.result; $("#modal-t").textContent=msg; $("#modal").style.display="flex"; };
+  fr.readAsDataURL(blob);
+}
+$("#modal-x").addEventListener("click",()=>$("#modal").style.display="none");
+$("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") $("#modal").style.display="none"; });
+const doneNote = base => base + (makePng.reduced ? "（大きいので細かさを少し落としました）" : "");
+$("#copyimg").addEventListener("click", async()=>{
+  let blob=null;
+  try{
+    const p=makePng().then(b=>(blob=b));
+    await navigator.clipboard.write([new ClipboardItem({"image/png":p})]);
+    toast(doneNote("コピーしました。Word に貼り付けてください。"));
+  }catch(err){
+    try{ if(!blob) blob=await makePng(); showImage(blob,"この画面からは直接コピーできませんでした。下の画像を右クリック（長押し）して「画像をコピー」を選んでください。"); }
+    catch(e2){ toast("画像を作れませんでした："+(e2.message||e2)); }
+  }
+});
+$("#savepng").addEventListener("click", async()=>{
+  let blob=null;
+  try{ blob=await makePng(); await saveFile(fileBase()+".png", blob); toast(doneNote("PNG を保存しました。")); }
+  catch(err){ if(err && err.code==="declined") return; if(blob) showImage(blob,"保存できませんでした。下の画像を右クリック（長押し）して保存してください。"); else toast("書き出せませんでした："+(err.message||err)); }
+});
+$("#savesvg").addEventListener("click", async()=>{
+  try{ await saveFile(fileBase()+".svg", makeSvg()); toast("SVG を保存しました。"); }
+  catch(err){ if(err && err.code==="declined") return; toast("保存できませんでした："+(err.message||err)); }
+});
+if(IN_ARTIFACT){ $("#print").hidden=true; }
+$("#print").addEventListener("click",()=>{ S.sel=null; S.range=null; render(); window.print(); });
+
+/* ---------- 保存と読み込み ---------- */
+const SAVE_KEYS=["title","yomiSrc","style","fit","fs","per","indent","lineNo","font","shu","layers","maskAnn","mkSeries","bkSeries","dpi","pt","useRuby","joshiRuby","showYomi","tab","sample","samplePer",...STYLE_KEYS];
+function payload(){ const d={v:3,cells:S.cells,warn:warnIdx()}; SAVE_KEYS.forEach(k=>d[k]=S[k]); return JSON.stringify(d); }
+function apply(d){
+  S.cells=(d.cells||[]).map(reviveCell);
+  if(d.v>=3){ SAVE_KEYS.forEach(k=>{ if(d[k]!==undefined) S[k]=d[k]; }); }
+  else{                                   // rev.33 までの保存データ
+    S.title=d.title||""; S.yomiSrc=d.yomiSrc||""; if(d.per) S.per=d.per;
+    if(d.layers) S.layers=Object.assign(S.layers,d.layers);
+    S.maskAnn=!!d.maskAnn; S.shu = d.mono===false; S.sample=false;
+    let id=0, pm="";
+    S.cells.forEach(c=>{ if(c.mark){ if(c.mark!==pm) id++; c.markId=id; } pm=c.mark||""; });
+  }
+  S.warn=(d.warn||[]).map(w=>({m:w.m,c:S.cells[w.i]})).filter(w=>w.c);
+  S.sel=null; S.range=null;
+}
+$("#save").addEventListener("click", async()=>{
+  try{ await saveFile(fileBase()+".json", payload()); toast("作業を保存しました。続きは「開く」から。"); }
+  catch(err){ if(err && err.code==="declined") return; toast("保存できませんでした："+(err.message||err)); }
+});
+$("#load").addEventListener("click",()=>$("#file").click());
+$("#file").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f) return; e.target.value="";
+  const r=new FileReader();
+  r.onload=()=>{ try{ snapshot(); apply(JSON.parse(r.result)); S.sample=false; syncInputs(); popFor=null; S.tab="in"; setTab("ed"); scrollToRight(); persist(); toast(f.name+" を開きました。"); }
+                 catch(err){ toast("このファイルは開けません。「保存」で作った .json を選んでください。"); } };
+  r.readAsText(f);
+});
+let saveTimer=null;
+function persist(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{ try{ localStorage.setItem("kunten:v3",payload()); }catch(e){} },500);
+}
+function restore(){
+  try{ const s=localStorage.getItem("kunten:v3"); if(s){ apply(JSON.parse(s)); return S.cells.length>0 || !S.sample; } }catch(e){}
+  return false;
+}
+let toastTimer=null;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.display="none",4600); }
+
+/* ---------- 起動 ---------- */
+if(!restore()){ S.title=SAMPLE_TITLE; S.sample=true; S.samplePer=true; S.per=12; }
+if(S.sample){ S.yomiSrc=SAMPLE_Y; S.cells=autoTypeset(SAMPLE_H,SAMPLE_Y,{ruby:true,joshiRuby:!!S.joshiRuby}).cells; S.warn=[]; }   // 見本は常に最新のものに
+syncInputs(); syncUndo();
+{ const t=S.tab||"in"; S.tab=""; setTab(t); if(!L) render(); }
+scrollToRight();
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ render(); });
+
+</script>
+</body>
+</html>
